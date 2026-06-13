@@ -13,3 +13,7 @@ data/
 .vscode/
 .idea/
 .active_context
+
+# Unwanted Folders
+Papers/
+stitch/
