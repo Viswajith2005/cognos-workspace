@@ -1,0 +1,53 @@
+# ── Web Framework ────────────────────────────────────────────────
+fastapi
+uvicorn
+python-multipart
+pydantic
+
+# ── Streamlit UI ─────────────────────────────────────────────────
+streamlit
+streamlit-mermaid
+
+# ── Environment & HTTP ───────────────────────────────────────────
+python-dotenv
+requests
+beautifulsoup4
+
+# ── LLM / AI APIs ────────────────────────────────────────────────
+google-generativeai
+groq
+
+# ── HuggingFace Embeddings (sentence-transformers) ───────────────
+# torch is required by sentence-transformers; cpu-only build keeps size small
+torch --index-url https://download.pytorch.org/whl/cpu
+transformers
+sentence-transformers
+
+# ── Vector Store ─────────────────────────────────────────────────
+chromadb
+
+# ── LangChain (ingestion / chunking) ─────────────────────────────
+langchain
+langchain-community
+langchain-text-splitters
+
+# ── Document Loaders ─────────────────────────────────────────────
+pymupdf
+docx2txt
+unstructured
+
+# ── Data / Analysis ──────────────────────────────────────────────
+pandas
+openpyxl
+xlsxwriter
+tabulate
+
+# ── Retrieval ────────────────────────────────────────────────────
+rank_bm25
+
+# ── Web Search ───────────────────────────────────────────────────
+duckduckgo-search
+
+supabase>=2.3.0
+
+gunicorn

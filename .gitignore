@@ -1,0 +1,15 @@
+# Environments
+.env
+venv312/
+venv/
+env/
+__pycache__/
+
+# Database / Storage
+data/
+*.sqlite3
+
+# IDE
+.vscode/
+.idea/
+.active_context

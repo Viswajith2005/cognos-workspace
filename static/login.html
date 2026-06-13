@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cognos Workspace - Login</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sora: ["Sora", "sans-serif"] },
+                    colors: {
+                        background: "hsl(0 0% 8%)",
+                        foreground: "hsl(0 0% 96%)",
+                        primary: "hsl(119 99% 46%)",
+                        "primary-foreground": "hsl(0 0% 4%)",
+                        muted: "hsl(0 0% 16%)",
+                        "muted-foreground": "hsl(0 0% 60%)",
+                        border: "hsl(0 0% 20%)"
+                    },
+                    keyframes: {
+                        "fade-up": {
+                            "0%": { opacity: "0", transform: "translateY(20px)", filter: "blur(4px)" },
+                            "100%": { opacity: "1", transform: "translateY(0)", filter: "blur(0)" }
+                        }
+                    },
+                    animation: {
+                        "fade-up": "fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards"
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script type="module" src="https://unpkg.com/@splinetool/viewer@1.0.94/build/spline-viewer.js"></script>
+    <style>
+        body { font-family: 'Sora', sans-serif; background-color: #141414; color: #f5f5f5; margin: 0; overflow: hidden; }
+        .glass-panel { background: rgba(20, 20, 20, 0.7); backdrop-filter: blur(12px); border: 1px solid #333; }
+        input { background: #1a1a1a; border: 1px solid #333; color: white; outline: none; transition: border-color 0.2s; }
+        input:focus { border-color: hsl(119 99% 46%); }
+        .spline-container { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: auto; }
+        .overlay { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); z-index: 1; pointer-events: none; }
+        .content { position: relative; z-index: 10; height: 100vh; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+    </style>
+</head>
+<body>
+    <div class="spline-container">
+        <spline-viewer url="https://prod.spline.design/Slk6b8kz3LRlKiyk/scene.splinecode"></spline-viewer>
+    </div>
+    <div class="overlay"></div>
+    
+    <div class="content">
+        <div class="glass-panel p-10 rounded-xl shadow-2xl w-full max-w-md mx-4 animate-fade-up" style="animation-delay: 0.2s">
+            <h1 class="text-4xl font-bold mb-2 uppercase tracking-tight text-center">Cognos<span class="text-primary"> AI</span></h1>
+            <p class="text-muted-foreground text-sm mb-8 text-center">Secure Enterprise Agentic RAG</p>
+            
+            <form id="login-form" class="space-y-5">
+                <div class="animate-fade-up" style="animation-delay: 0.4s">
+                    <label class="block text-xs uppercase text-muted-foreground mb-1 font-semibold">Email Address</label>
+                    <input type="email" id="email" required class="w-full px-4 py-3 rounded-md text-sm" placeholder="Enter your email">
+                </div>
+                
+                <div class="animate-fade-up" style="animation-delay: 0.5s">
+                    <label class="block text-xs uppercase text-muted-foreground mb-1 font-semibold">Password</label>
+                    <input type="password" id="password" required class="w-full px-4 py-3 rounded-md text-sm" placeholder="Enter your password">
+                </div>
+                
+                <div id="error-msg" class="text-red-500 text-xs hidden text-center font-semibold"></div>
+
+                <div class="animate-fade-up pt-2" style="animation-delay: 0.6s">
+                    <button type="submit" class="w-full bg-primary text-primary-foreground font-bold uppercase tracking-wide py-3.5 rounded-sm hover:brightness-110 transition-all active:scale-[0.98]">
+                        Sign In
+                    </button>
+                </div>
+            </form>
+            
+            <p class="text-center text-xs text-muted-foreground mt-6 animate-fade-up" style="animation-delay: 0.7s">
+                Don't have an account? <a href="/signup" class="text-primary hover:underline">Sign Up</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('error-msg');
+            const btn = e.target.querySelector('button');
+            
+            btn.innerText = 'AUTHENTICATING...';
+            btn.style.opacity = '0.7';
+            btn.disabled = true;
+            errorDiv.classList.add('hidden');
+            
+            try {
+                const res = await fetch('/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+                
+                if(res.ok) {
+                    // Save session token in localStorage
+                    localStorage.setItem('cognos_session', JSON.stringify(data.session));
+                    window.location.href = '/workspace';
+                } else {
+                    errorDiv.innerText = data.detail || 'Invalid credentials';
+                    errorDiv.classList.remove('hidden');
+                    btn.innerText = 'SIGN IN';
+                    btn.style.opacity = '1';
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                errorDiv.innerText = 'Connection failed';
+                errorDiv.classList.remove('hidden');
+                btn.innerText = 'SIGN IN';
+                btn.style.opacity = '1';
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,2156 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Cognos Workspace</title>
+    <!-- Auth Check -->
+    <script>
+        if (!localStorage.getItem('cognos_session')) {
+            window.location.href = '/';
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&amp;display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-background": "#dce3eb",
+                        "outline-variant": "#3b4a3d",
+                        "tertiary": "#e3e4e7",
+                        "on-error": "#690005",
+                        "surface-tint": "#00e475",
+                        "on-secondary-fixed-variant": "#004f54",
+                        "on-surface": "#dce3eb",
+                        "error-container": "#93000a",
+                        "surface-variant": "#2f363c",
+                        "tertiary-container": "#c7c8cb",
+                        "primary-fixed-dim": "#00e475",
+                        "on-secondary-fixed": "#002022",
+                        "surface-bright": "#333a40",
+                        "on-tertiary-fixed": "#191c1e",
+                        "on-primary-fixed": "#00210b",
+                        "tertiary-fixed-dim": "#c5c6c9",
+                        "inverse-surface": "#dce3eb",
+                        "surface-dim": "#0d141a",
+                        "on-secondary": "#00363a",
+                        "surface": "#0d141a",
+                        "on-error-container": "#ffdad6",
+                        "secondary": "#d3fbff",
+                        "surface-container-high": "#242b31",
+                        "secondary-container": "#00eefc",
+                        "inverse-primary": "#006d35",
+                        "on-secondary-container": "#00686f",
+                        "surface-container": "#192026",
+                        "inverse-on-surface": "#2a3137",
+                        "on-tertiary-container": "#525456",
+                        "on-primary-fixed-variant": "#005226",
+                        "surface-container-low": "#151c22",
+                        "primary": "#75ff9e",
+                        "on-primary": "#003918",
+                        "surface-container-highest": "#2f363c",
+                        "primary-container": "#00e676",
+                        "secondary-fixed-dim": "#00dbe9",
+                        "background": "#0d141a",
+                        "outline": "#859585",
+                        "on-surface-variant": "#bacbb9",
+                        "primary-fixed": "#62ff96",
+                        "surface-container-lowest": "#080f15",
+                        "on-tertiary": "#2e3133",
+                        "tertiary-fixed": "#e2e2e5",
+                        "error": "#ffb4ab",
+                        "on-primary-container": "#00612e",
+                        "secondary-fixed": "#7df4ff",
+                        "on-tertiary-fixed-variant": "#454749"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "sm": "8px",
+                        "2xl": "48px",
+                        "lg": "24px",
+                        "margin-desktop": "40px",
+                        "margin-mobile": "16px",
+                        "md": "16px",
+                        "xs": "4px",
+                        "gutter": "24px",
+                        "max-width": "1440px",
+                        "xl": "32px",
+                        "unit": "4px"
+                    },
+                    fontFamily: {
+                        "body-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "label-md": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "body-sm": ["Inter"]
+                    },
+                    fontSize: {
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-lg-mobile": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "600"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        html { height: 100%; margin: 0; padding: 0; overflow: hidden; }
+body { background-color: #06080A; color: #dce3eb; margin: 0; padding: 0; padding-top: 72px; display: grid; grid-template-rows: auto 1fr; height: 100vh; overflow: hidden; }
+
+/* Layout grid for main area — now 2 columns only */
+.main-grid { display: grid; grid-template-columns: minmax(280px, 320px) 1fr; height: calc(100vh - 72px); overflow: hidden; }
+
+/* Sticky sidebars */
+aside { position: sticky; top: 72px; height: calc(100vh - 72px); overflow-y: auto; }
+
+        /* Scrollbar styles */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #2f363c; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00e67655; }
+        
+        /* Glassmorphic Panel */
+        .glass-panel {
+            background-color: #0F1319;
+            border: 1px solid #1B2228;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            backdrop-filter: blur(12px);
+        }
+
+        /* Sharp-cornered variant for right drawer panels */
+        .sharp-panel {
+            background-color: #0F1319;
+            border: 1px solid #1B2228;
+            border-radius: 0px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            backdrop-filter: blur(12px);
+        }
+        html.light .sharp-panel {
+            background-color: #FFFFFF;
+            border-color: #E2E8F0;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+
+        /* Right Drawer */
+        .right-drawer-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(6,8,10,0.55);
+            backdrop-filter: blur(4px);
+            z-index: 45;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .right-drawer-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .right-drawer {
+            position: fixed;
+            top: 72px;
+            right: 0;
+            bottom: 0;
+            width: 320px;
+            z-index: 46;
+            transform: translateX(100%);
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+            background-color: #0A0E12;
+            border-left: 1px solid #1B2228;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+        .right-drawer.open {
+            transform: translateX(0);
+        }
+        html.light .right-drawer {
+            background-color: #F1F5F9;
+            border-left-color: #E2E8F0;
+        }
+
+        /* Active Glow */
+        .glow-active {
+            box-shadow: 0 0 12px rgba(0,230,118,0.25);
+            border-color: rgba(0,230,118,0.5) !important;
+        }
+
+        /* Input Focus Glow */
+        .input-glow:focus-within {
+            border-color: #00eefc !important;
+            box-shadow: 0 0 0 2px rgba(0, 238, 252, 0.15);
+        }
+
+        /* Micro animations */
+        .hover-lift { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+        .hover-lift:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(0,0,0,0.6); border-color: rgba(0,230,118,0.3) !important; }
+
+        /* Light Mode Overrides */
+        html.light body { background-color: #F8FAFC; color: #0F172A; }
+        html.light .glass-panel { background-color: #FFFFFF; border-color: #E2E8F0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        html.light ::-webkit-scrollbar-thumb { background: #E2E8F0; }
+        html.light ::-webkit-scrollbar-thumb:hover { background: #10B98155; }
+
+        /* Document synthesising sheet styles */
+        .doc-page {
+            background-color: #0F1319;
+            border: 1px solid #1B2228;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+            border-radius: 16px;
+            padding: 40px;
+            position: relative;
+        }
+        html.light .doc-page {
+            background-color: #FFFFFF;
+            border-color: #E2E8F0;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.05);
+            color: #0F172A;
+        }
+        .doc-divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, #1B2228, transparent);
+            margin: 24px 0;
+        }
+        html.light .doc-divider {
+            background: linear-gradient(to right, transparent, #E2E8F0, transparent);
+        }
+
+        /* Timeline execution connection line */
+        .timeline-line {
+            position: absolute;
+            left: 20px;
+            top: 16px;
+            bottom: 16px;
+            width: 2px;
+            background: #1B2228;
+            z-index: 0;
+            opacity: 0.5;
+        }
+        html.light .timeline-line {
+            background: #E2E8F0;
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md antialiased">
+
+    <!-- Top Navigation Bar -->
+    <nav class="fixed top-0 left-0 right-0 bg-surface-container/80 dark:bg-surface/85 backdrop-blur-xl border-b border-outline-variant z-50 transition-all duration-300">
+        <div class="max-w-[1440px] mx-auto flex justify-between items-center px-lg py-sm w-full">
+            <div class="flex items-center gap-md">
+                <div class="w-8 h-8 rounded-lg bg-primary-container/20 flex items-center justify-center border border-primary/30">
+                    <span class="font-bold text-primary">▲</span>
+                </div>
+                <span class="font-headline-md text-headline-md font-bold text-on-surface">Cognos <span class="text-xs bg-primary/10 border border-primary/20 text-primary px-2 py-0.5 rounded uppercase tracking-widest font-semibold">Workspace</span></span>
+                
+                <!-- Dynamic Navigation Tabs -->
+                <div class="hidden md:flex gap-lg ml-xl border-l border-outline-variant pl-xl">
+                    <button onclick="switchTab('chat')" id="tab-chat-btn" class="text-primary border-b-2 border-primary pb-1 font-label-md text-label-md py-xs focus:outline-none transition-all">Chat Workspace</button>
+                    <button onclick="switchTab('analyst')" id="tab-analyst-btn" class="text-on-surface-variant hover:text-primary transition-colors pb-xs font-label-md text-label-md focus:outline-none transition-all">Data Analyst</button>
+                    <button onclick="switchTab('summary')" id="tab-summary-btn" class="text-on-surface-variant hover:text-primary transition-colors pb-xs font-label-md text-label-md focus:outline-none transition-all">Executive Summary</button>
+                    <button onclick="switchTab('vaults-mgr')" id="tab-vaults-mgr-btn" class="text-on-surface-variant hover:text-primary transition-colors pb-xs font-label-md text-label-md focus:outline-none transition-all">Vaults Manager</button>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-md">
+                <!-- Connection Status -->
+                <div id="status-badge" class="flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium border transition-all">
+                    <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span> Check status...
+                </div>
+
+                <!-- Dark/Light Theme Toggle -->
+                <button onclick="toggleTheme()" class="text-on-surface-variant hover:text-primary transition-colors p-sm rounded-full hover:bg-surface-variant active:scale-95 duration-200">
+                    <span id="theme-icon" class="material-symbols-outlined">light_mode</span>
+                </button>
+
+                <!-- Right Drawer Toggle Button -->
+                <button onclick="toggleRightDrawer()" id="drawer-toggle-btn" class="text-on-surface-variant hover:text-primary transition-colors p-sm rounded-full hover:bg-surface-variant active:scale-95 duration-200" title="Toggle Panels">
+                    <span class="material-symbols-outlined">right_panel_open</span>
+                </button>
+
+                <!-- Reset Button -->
+                <button onclick="resetSession()" class="text-on-surface-variant hover:text-error transition-colors p-sm rounded-full hover:bg-surface-variant active:scale-95 duration-200" title="Reset Session">
+                    <span class="material-symbols-outlined">refresh</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Grid -->
+    <div class="main-grid">
+
+        
+        <!-- ==================== LEFT SIDEBAR ==================== -->
+        <aside class="w-[280px] xl:w-[320px] shrink-0 overflow-y-auto flex flex-col gap-md h-full select-none">
+            
+            <!-- Vault Selector -->
+            <div class="glass-panel p-md flex flex-col gap-sm flex-shrink-0">
+                <div class="flex items-center justify-between border-b border-outline-variant pb-xs">
+                    <div class="flex items-center gap-sm">
+                        <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-[11px] font-bold">Active Vault</span>
+                    </div>
+                    <div class="flex gap-sm">
+                        <button onclick="createNewVaultPrompt()" class="text-on-surface-variant hover:text-primary transition-colors" title="Create New Vault">
+                            <span class="material-symbols-outlined text-[18px]">add_box</span>
+                        </button>
+                        <button onclick="deleteActiveVaultConfirm()" class="text-on-surface-variant hover:text-error transition-colors" title="Delete Active Vault">
+                            <span class="material-symbols-outlined text-[18px]">delete_forever</span>
+                        </button>
+                    </div>
+                </div>
+                <select id="active-vault-select" onchange="switchActiveVault()" class="bg-surface-container border border-outline-variant rounded-lg px-sm py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-secondary transition-colors w-full">
+                    <option value="default">default</option>
+                </select>
+            </div>
+
+            <!-- Focus Selector -->
+
+            <div class="glass-panel p-md flex flex-col gap-sm flex-shrink-0">
+                <div class="flex items-center justify-between border-b border-outline-variant pb-xs">
+                    <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-[11px]">Workspace Focus</span>
+                    <span class="material-symbols-outlined text-[16px] text-on-surface-variant">filter_list</span>
+                </div>
+                <select id="focus-file-select" onchange="updateFocusUI()" class="bg-surface-container border border-outline-variant rounded-lg px-sm py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-secondary transition-colors w-full">
+                    <option value="Auto">Auto (All Files / RAG)</option>
+                </select>
+                
+                <!-- Dynamic Card Preview -->
+                <div id="focus-preview-area" class="mt-sm">
+                    <!-- Javascript fills this dynamically -->
+                </div>
+            </div>
+            
+            <!-- Ingest Files list & Uploader -->
+            <div class="glass-panel p-md flex-1 flex flex-col min-h-0">
+                <div class="flex items-center justify-between border-b border-outline-variant pb-xs flex-shrink-0 mb-sm">
+                    <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-[11px]">Context Index</span>
+                    <span id="vault-count-badge" class="font-label-sm text-label-sm text-primary bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-full">0 Files</span>
+                </div>
+
+                <!-- Drag-drop Uploader -->
+                <div id="drop-zone" onclick="triggerFileInput()" class="border-2 border-dashed border-outline-variant rounded-xl p-md text-center cursor-pointer hover:border-primary hover:bg-surface-container/50 transition-all duration-200 flex flex-col items-center justify-center gap-xs flex-shrink-0 mb-sm">
+                    <span class="material-symbols-outlined text-on-surface-variant text-[28px]">upload_file</span>
+                    <span class="font-label-sm text-label-sm text-on-surface">Click or drag files here</span>
+                    <span class="font-body-sm text-[10px] text-on-surface-variant">PDF, TXT, CSV, XLS, Images</span>
+                    <input type="file" id="file-input" multiple class="hidden" onchange="handleFileUpload(event)"/>
+                </div>
+
+                <!-- Files List Container -->
+                <div id="files-list" class="overflow-y-auto flex-1 flex flex-col gap-sm pr-xs">
+                    <!-- Javascript populates database context files -->
+                    <div class="text-center text-on-surface-variant/50 text-xs py-lg">No documents loaded.</div>
+                </div>
+            </div>
+
+            <!-- Profile Card -->
+            <div onclick="openProfileModal()" class="glass-panel p-sm flex items-center gap-sm cursor-pointer hover:border-primary transition-all duration-200 mt-auto flex-shrink-0 group">
+                <div class="w-10 h-10 rounded-full bg-primary-container/20 flex items-center justify-center border border-primary/30 group-hover:bg-primary/20 transition-colors">
+                    <span class="material-symbols-outlined text-primary">person</span>
+                </div>
+                <div class="flex flex-col flex-1 overflow-hidden">
+                    <span id="sidebar-profile-name" class="font-label-md text-sm text-on-surface truncate">My Profile</span>
+                    <span id="sidebar-profile-title" class="font-body-sm text-[10px] text-on-surface-variant truncate">View & Edit Details</span>
+                </div>
+                <span class="material-symbols-outlined text-on-surface-variant opacity-0 group-hover:opacity-100 transition-opacity">chevron_right</span>
+            </div>
+        </aside>
+
+        <!-- ==================== CENTER WORKSPACE ==================== -->
+        <section class="flex-1 min-w-0 glass-panel flex flex-col relative h-full overflow-hidden">
+            
+            <!-- Tab 1: Chat Console -->
+            <div id="view-chat" class="flex-1 flex flex-col min-h-0">
+                <!-- Chat Header -->
+                <div class="flex items-center justify-between p-md border-b border-outline-variant flex-shrink-0 bg-surface/50 backdrop-blur-md rounded-t-[16px]">
+                    <div class="flex items-center gap-sm">
+                        <div class="w-8 h-8 rounded-full bg-primary-container/20 flex items-center justify-center border border-primary/30">
+                            <span class="material-symbols-outlined text-primary text-[18px]">smart_toy</span>
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="font-label-md text-label-md text-on-surface">Conversational Intelligence</span>
+                            <div class="flex items-center gap-1.5">
+                                <div class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></div>
+                                <span class="font-body-sm text-body-sm text-on-surface-variant text-[10px]">Online • RAG Agent Active</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Messages Window -->
+                <div id="messages-container" class="flex-1 overflow-y-auto p-lg flex flex-col gap-lg">
+                    <!-- Starter Questions Fallback inside messages list -->
+                    <div id="starter-questions-container" class="flex flex-col gap-sm justify-center items-center h-full max-w-lg mx-auto">
+                        <div class="text-center mb-md">
+                            <span class="material-symbols-outlined text-[48px] text-primary/60">chat_bubble</span>
+                            <h3 class="font-headline-md text-on-surface font-semibold text-lg mt-xs">Ask anything about your documents</h3>
+                            <p class="text-on-surface-variant text-xs mt-1">Upload files to get recommended starter prompts, or write your query below.</p>
+                        </div>
+                        <div id="starter-questions-list" class="w-full flex flex-col gap-sm">
+                            <!-- Javascript fills this dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Speech Synthesising & Feedback Indicator -->
+                <div id="typing-indicator" class="hidden px-lg py-sm flex justify-start">
+                    <div class="flex items-center gap-2 text-on-surface-variant bg-surface-container/50 px-sm py-1.5 rounded-full border border-outline-variant/50">
+                        <div class="w-1.5 h-1.5 rounded-full bg-primary/60 animate-bounce"></div>
+                        <div class="w-1.5 h-1.5 rounded-full bg-primary/60 animate-bounce [animation-delay:0.2s]"></div>
+                        <div class="w-1.5 h-1.5 rounded-full bg-primary/60 animate-bounce [animation-delay:0.4s]"></div>
+                        <span id="typing-text" class="font-label-sm text-label-sm ml-1 opacity-70">Thinking...</span>
+                    </div>
+                </div>
+
+                <!-- Prompt Input Bar -->
+                <div class="p-md border-t border-outline-variant bg-[#0F1319] dark:bg-[#0F1319] rounded-b-[16px] flex-shrink-0">
+                    <div class="input-glow flex items-end gap-sm bg-surface-container border border-outline-variant rounded-xl p-sm transition-all duration-200">
+                        <!-- Recorder button -->
+                        <button id="mic-btn" onclick="toggleRecording()" class="p-2 rounded-full text-on-surface-variant hover:text-error hover:bg-error/10 transition-colors flex-shrink-0" title="Record Voice Query">
+                            <span class="material-symbols-outlined">mic</span>
+                        </button>
+                        <textarea id="prompt-input" onkeydown="handlePromptKeydown(event)" class="flex-1 bg-transparent border-none focus:ring-0 text-on-surface font-body-md text-body-md resize-none max-h-32 min-h-[40px] py-2 placeholder-on-surface-variant/40 focus:outline-none" placeholder="Ask a question about your context..." rows="1"></textarea>
+                        <button onclick="submitPrompt()" class="bg-primary hover:bg-primary-fixed text-on-primary rounded-lg p-2 flex items-center justify-center transition-colors flex-shrink-0">
+                            <span class="material-symbols-outlined font-bold">arrow_upward</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Data Analyst View -->
+            <div id="view-analyst" class="flex-1 flex flex-col min-h-0 hidden p-lg gap-lg overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-outline-variant pb-xs flex-shrink-0">
+                    <span class="font-headline-md text-headline-md font-bold text-on-surface">Spreadsheet Exploratory Analysis</span>
+                    <span class="material-symbols-outlined text-primary text-[24px]">analytics</span>
+                </div>
+                
+                <div id="analyst-content" class="flex flex-col gap-lg">
+                    <!-- Bento Grid for EDA Metrics -->
+                    <div id="eda-bento-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-md">
+                        <!-- Javascript generates bento statistics here -->
+                    </div>
+
+                    <!-- Spreadsheet Pandas describe table -->
+                    <div class="bg-surface-container border border-outline-variant rounded-xl overflow-hidden flex flex-col">
+                        <div class="px-md py-sm border-b border-outline-variant bg-surface-container-low flex justify-between items-center">
+                            <span class="font-label-md text-label-md text-on-surface">Statistical Distribution</span>
+                            <span class="material-symbols-outlined text-[18px]">table_chart</span>
+                        </div>
+                        <div id="eda-table-container" class="overflow-x-auto p-sm max-h-80">
+                            <div class="text-center text-xs text-on-surface-variant py-md">No analytical summaries loaded. Select a spreadsheet from Context Ingestion.</div>
+                        </div>
+                    </div>
+
+                    <!-- Custom Prompt bar for Pandas Python Agent -->
+                    <div class="bg-surface-container border border-outline-variant rounded-xl p-md flex flex-col gap-sm">
+                        <span class="font-label-md text-label-md text-on-surface">Ask Spreadsheet Analyst Agent</span>
+                        <div class="flex items-center gap-sm">
+                            <input type="text" id="analyst-query-input" placeholder="e.g. Find rows with missing income value and replace with mean..." class="flex-1 bg-surface border border-outline-variant rounded-lg px-md py-2 text-on-surface focus:outline-none focus:border-secondary transition-colors"/>
+                            <button onclick="runDataAgent()" class="bg-primary hover:bg-primary-fixed text-on-primary font-bold px-md py-2 rounded-lg transition-colors flex-shrink-0">Execute Agent</button>
+                        </div>
+                        <div id="analyst-response" class="mt-sm p-sm rounded bg-surface border border-outline-variant hidden">
+                            <!-- Javascript fills this dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: Executive Summary Synthesis -->
+            <div id="view-summary" class="flex-1 flex flex-col min-h-0 hidden p-lg gap-lg overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-outline-variant pb-xs flex-shrink-0">
+                    <span class="font-headline-md text-headline-md font-bold text-on-surface">Executive Synthesis</span>
+                    <div class="flex gap-sm">
+                        <button onclick="copySynthesisText()" class="px-4 py-1.5 rounded-full border border-outline-variant text-xs hover:border-primary/50 transition-colors bg-surface-container shadow">Copy Clipboard</button>
+                        <button onclick="compileExecutiveSummary()" class="bg-primary text-on-primary px-5 py-1.5 rounded-full text-xs font-bold shadow hover:bg-primary-fixed transition-colors">Compile Report</button>
+                    </div>
+                </div>
+
+                <!-- Document synthesis Canvas -->
+                <article class="doc-page relative overflow-hidden flex-1 min-h-[500px]">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-60"></div>
+                    
+                    <header class="mb-lg">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="px-3 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-[10px] text-primary uppercase font-bold tracking-wider">Cognos Synthesizer</span>
+                            <span id="summary-date" class="text-on-surface-variant text-[11px] font-medium">| Ingest active...</span>
+                        </div>
+                        <h1 id="summary-title" class="font-display-lg text-headline-lg font-bold leading-tight">Synthesis Report</h1>
+                    </header>
+                    <div class="doc-divider"></div>
+                    
+                    <div id="summary-document-body" class="prose prose-invert text-on-surface-variant leading-relaxed max-w-none text-body-md">
+                        <p class="text-center text-xs py-xl text-on-surface-variant/50">Click "Compile Report" to synthesize vault file contexts.</p>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Tab 4: Vaults Manager -->
+            <div id="view-vaults-mgr" class="flex-1 flex flex-col min-h-0 hidden p-lg gap-lg overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-outline-variant pb-xs flex-shrink-0">
+                    <span class="font-headline-md text-headline-md font-bold text-on-surface">Vaults Manager Workspace</span>
+                    <button onclick="createNewVaultPrompt()" class="bg-primary hover:bg-primary-fixed text-on-primary font-bold px-md py-1.5 rounded-lg text-xs transition-colors flex-shrink-0 flex items-center gap-xs focus:outline-none hover-lift active:scale-95 duration-200">
+                        <span class="material-symbols-outlined text-[16px]">add_box</span>
+                        Create Vault
+                    </button>
+                </div>
+                
+                <!-- Vault Cards Grid -->
+                <div id="vault-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-md">
+                    <!-- Javascript generates vault cards here -->
+                </div>
+            </div>
+        </section>
+
+    </div><!-- end main-grid -->
+
+    <!-- ==================== RIGHT DRAWER OVERLAY ==================== -->
+    <div id="right-drawer-overlay" class="right-drawer-overlay" onclick="toggleRightDrawer()"></div>
+
+    <!-- ==================== RIGHT DRAWER PANEL ==================== -->
+    <div id="right-drawer" class="right-drawer">
+        <!-- Drawer Header -->
+        <div class="flex items-center justify-between px-md py-sm border-b border-outline-variant/50 flex-shrink-0 bg-[#0A0E12]">
+            <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-[11px] font-bold">Control Panels</span>
+            <button onclick="toggleRightDrawer()" class="text-on-surface-variant hover:text-primary transition-colors p-1 rounded" title="Close Panels">
+                <span class="material-symbols-outlined text-[20px]">right_panel_close</span>
+            </button>
+        </div>
+
+        <!-- Live Execution Pipeline -->
+        <div class="sharp-panel p-md flex flex-col min-h-[300px] relative overflow-hidden">
+            <div class="flex items-center justify-between border-b border-outline-variant pb-xs mb-md flex-shrink-0 z-10">
+                <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-[11px]">Execution Pipeline</span>
+                <div class="flex items-center gap-1.5">
+                    <div id="pipeline-status-dot" class="w-2 h-2 rounded-full bg-gray-400"></div>
+                    <span id="pipeline-status-text" class="font-label-sm text-label-sm text-on-surface-variant">Idle</span>
+                </div>
+            </div>
+            
+            <!-- Steps timeline wrapper -->
+            <div class="flex-1 overflow-y-auto pl-sm relative z-10">
+                <div class="timeline-line"></div>
+                <div class="flex flex-col gap-lg" id="pipeline-steps-list">
+                    <!-- Step 1: Traffic Router -->
+                    <div class="flex items-start gap-sm group relative" id="step-1">
+                        <div class="material-symbols-outlined w-6 h-6 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center flex-shrink-0 mt-0.5 transition-all text-[12px] text-on-surface-variant" id="step-icon-1">alt_route</div>
+                        <div class="flex flex-col">
+                            <span class="font-label-md text-label-md text-on-surface-variant" id="step-title-1">Traffic Router</span>
+                            <span class="font-body-sm text-body-sm text-on-surface-variant text-[10px]" id="step-desc-1">Decides query routing pathway</span>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Retriever Agent -->
+                    <div class="flex items-start gap-sm group relative" id="step-2">
+                        <div class="material-symbols-outlined w-6 h-6 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center flex-shrink-0 mt-0.5 transition-all text-[12px] text-on-surface-variant" id="step-icon-2">search</div>
+                        <div class="flex flex-col">
+                            <span class="font-label-md text-label-md text-on-surface-variant" id="step-title-2">Retriever Agent</span>
+                            <span class="font-body-sm text-body-sm text-on-surface-variant text-[10px]" id="step-desc-2">Searches vector & web caches</span>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Reranker Agent -->
+                    <div class="flex items-start gap-sm group relative" id="step-3">
+                        <div class="material-symbols-outlined w-6 h-6 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center flex-shrink-0 mt-0.5 transition-all text-[12px] text-on-surface-variant" id="step-icon-3">sort</div>
+                        <div class="flex flex-col">
+                            <span class="font-label-md text-label-md text-on-surface-variant" id="step-title-3">Reranker Agent</span>
+                            <span class="font-body-sm text-body-sm text-on-surface-variant text-[10px]" id="step-desc-3">Prioritizes context chunk relevance</span>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Verifier Critic -->
+                    <div class="flex items-start gap-sm group relative" id="step-4">
+                        <div class="material-symbols-outlined w-6 h-6 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center flex-shrink-0 mt-0.5 transition-all text-[12px] text-on-surface-variant" id="step-icon-4">gavel</div>
+                        <div class="flex flex-col">
+                            <span class="font-label-md text-label-md text-on-surface-variant" id="step-title-4">Verifier Critic</span>
+                            <span class="font-body-sm text-body-sm text-on-surface-variant text-[10px]" id="step-desc-4">Critique & correction verification</span>
+                        </div>
+                    </div>
+
+                    <!-- Step 5: Output Streamer -->
+                    <div class="flex items-start gap-sm group relative" id="step-5">
+                        <div class="material-symbols-outlined w-6 h-6 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center flex-shrink-0 mt-0.5 transition-all text-[12px] text-on-surface-variant" id="step-icon-5">stream</div>
+                        <div class="flex flex-col">
+                            <span class="font-label-md text-label-md text-on-surface-variant" id="step-title-5">Output Streamer</span>
+                            <span class="font-body-sm text-body-sm text-on-surface-variant text-[10px]" id="step-desc-5">Pipes final synthesised response</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Parameters config -->
+        <div class="sharp-panel p-md flex flex-col gap-sm flex-shrink-0 select-none">
+            <div class="flex items-center justify-between border-b border-outline-variant pb-xs">
+                <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-[11px]">Engine Parameters</span>
+                <span class="material-symbols-outlined text-[16px] text-on-surface-variant">tune</span>
+            </div>
+            
+            <div class="space-y-sm mt-xs">
+                <div class="flex flex-col gap-1">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-on-surface">Temperature</span>
+                        <span id="temp-val" class="font-mono text-secondary">0.4</span>
+                    </div>
+                    <input type="range" id="temp-slider" min="0" max="1" step="0.1" value="0.4" oninput="document.getElementById('temp-val').innerText = this.value" class="w-full h-1 bg-surface-container rounded-lg appearance-none cursor-pointer accent-secondary"/>
+                </div>
+                
+                <div class="flex flex-col gap-1">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-on-surface">Top P</span>
+                        <span id="topp-val" class="font-mono text-tertiary">0.9</span>
+                    </div>
+                    <input type="range" id="topp-slider" min="0" max="1" step="0.05" value="0.9" oninput="document.getElementById('topp-val').innerText = this.value" class="w-full h-1 bg-surface-container rounded-lg appearance-none cursor-pointer accent-tertiary"/>
+                </div>
+
+                <div class="flex flex-col gap-1 pt-xs">
+                    <span class="text-on-surface-variant text-[10px] uppercase font-bold tracking-wider">Critique Loops</span>
+                    <select id="critique-loops-select" class="bg-surface-container border border-outline-variant rounded-lg px-sm py-1.5 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-secondary transition-colors w-full">
+                        <option value="0">0 (Fastest Response)</option>
+                        <option value="1">1 Verification Loop</option>
+                        <option value="2">2 Verification Loops</option>
+                        <option value="3">3 (Max Accuracy)</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-col gap-1">
+                    <span class="text-on-surface-variant text-[10px] uppercase font-bold tracking-wider">Agent Mode</span>
+                    <select id="agent-mode-select" class="bg-surface-container border border-outline-variant rounded-lg px-sm py-1.5 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-secondary transition-colors w-full">
+                        <option value="strict">Strict (Docs Context Only)</option>
+                        <option value="hybrid">Hybrid (Docs + Web Search)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Database peek explorer -->
+        <div class="sharp-panel p-md flex-shrink-0 select-none">
+            <div class="flex items-center justify-between border-b border-outline-variant pb-xs mb-xs">
+                <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-[11px]">Database Vault Peek</span>
+                <span class="material-symbols-outlined text-[16px] text-on-surface-variant">database</span>
+            </div>
+            <button onclick="peekDatabaseChunks()" class="w-full bg-surface-container hover:bg-surface-container-high border border-outline-variant rounded-lg py-2 font-label-sm text-label-sm text-on-surface transition-all active:scale-95 duration-200">Peek at focus file chunks</button>
+            <div id="chunks-peek-output" class="hidden mt-sm max-h-40 overflow-y-auto p-sm bg-surface rounded border border-outline-variant text-[10px] font-mono whitespace-pre-wrap text-on-surface-variant">
+                <!-- Javascript fills this dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- User Profile Modal Overlay -->
+    <div id="profile-modal" class="fixed inset-0 bg-[#06080A]/85 backdrop-blur-md z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-350">
+        <div class="glass-panel w-full max-w-md p-lg flex flex-col gap-md m-md">
+            <div class="flex justify-between items-center border-b border-outline-variant pb-sm">
+                <div class="flex items-center gap-sm">
+                    <span class="material-symbols-outlined text-primary">account_circle</span>
+                    <h2 class="font-headline-md text-lg font-bold text-on-surface">User Profile</h2>
+                </div>
+                <button onclick="closeProfileModal()" class="text-on-surface-variant hover:text-on-surface transition-colors focus:outline-none">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            
+            <form id="profile-form" onsubmit="saveProfile(event)" class="flex flex-col gap-sm">
+                <div>
+                    <label class="block text-[11px] text-on-surface-variant uppercase font-bold mb-1">Full Name</label>
+                    <input type="text" id="profile-name" class="w-full bg-surface-container border border-outline-variant rounded-lg px-sm py-2 text-sm text-on-surface focus:border-primary focus:outline-none" placeholder="Enter your name">
+                </div>
+                <div>
+                    <label class="block text-[11px] text-on-surface-variant uppercase font-bold mb-1">Job Title</label>
+                    <input type="text" id="profile-job" class="w-full bg-surface-container border border-outline-variant rounded-lg px-sm py-2 text-sm text-on-surface focus:border-primary focus:outline-none" placeholder="e.g. Data Scientist">
+                </div>
+                <div>
+                    <label class="block text-[11px] text-on-surface-variant uppercase font-bold mb-1">Bio</label>
+                    <textarea id="profile-bio" rows="3" class="w-full bg-surface-container border border-outline-variant rounded-lg px-sm py-2 text-sm text-on-surface focus:border-primary focus:outline-none resize-none" placeholder="Tell us about your expertise..."></textarea>
+                </div>
+                
+                <div id="profile-status" class="text-xs text-center font-bold hidden mt-1"></div>
+
+                <div class="flex justify-between items-center border-t border-outline-variant/30 pt-sm mt-xs">
+                    <button type="button" onclick="logout()" class="text-xs text-error hover:text-red-400 font-bold transition-colors flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[16px]">logout</span> Sign Out
+                    </button>
+                    <div class="flex gap-sm">
+                        <button type="button" onclick="closeProfileModal()" class="bg-surface-container border border-outline-variant text-on-surface font-semibold px-md py-1.5 rounded-lg text-sm hover:bg-surface-container-high transition-colors focus:outline-none">Cancel</button>
+                        <button type="submit" id="profile-save-btn" class="bg-primary text-on-primary font-bold px-md py-1.5 rounded-lg text-sm hover:bg-primary-fixed transition-colors focus:outline-none">Save Profile</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Vault File Manager Modal Overlay -->
+    <div id="vault-modal" class="fixed inset-0 bg-[#06080A]/85 backdrop-blur-md z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-350">
+        <div class="glass-panel w-full max-w-xl p-lg flex flex-col gap-md m-md max-h-[90vh]">
+            <div class="flex justify-between items-center border-b border-outline-variant pb-sm">
+                <div class="flex items-center gap-sm">
+                    <span class="material-symbols-outlined text-primary">folder_open</span>
+                    <h2 id="modal-vault-title" class="font-headline-md text-lg font-bold text-on-surface">Manage Vault Files</h2>
+                </div>
+                <button onclick="closeVaultModal()" class="text-on-surface-variant hover:text-on-surface transition-colors focus:outline-none">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            
+            <!-- In Modal Files List -->
+            <div class="flex-1 overflow-y-auto min-h-[150px] max-h-[300px] flex flex-col gap-sm pr-xs" id="modal-files-list">
+                <!-- Javascript populates files for this vault -->
+            </div>
+            
+            <!-- In Modal Upload Drag-drop -->
+            <div id="modal-drop-zone" class="border-2 border-dashed border-outline-variant rounded-xl p-md text-center cursor-pointer hover:border-primary hover:bg-surface-container/50 transition-all duration-200 flex flex-col items-center justify-center gap-xs">
+                <span class="material-symbols-outlined text-on-surface-variant text-[24px]">upload_file</span>
+                <span class="font-label-sm text-label-sm text-on-surface">Upload files directly to this vault</span>
+                <span class="font-body-sm text-[10px] text-on-surface-variant">PDF, TXT, CSV, XLS, Images</span>
+                <input type="file" id="modal-file-input" multiple class="hidden" onchange="handleModalFileUpload(event)"/>
+            </div>
+            
+            <div class="flex justify-end gap-sm border-t border-outline-variant/30 pt-sm">
+                <button onclick="closeVaultModal()" class="bg-surface-container border border-outline-variant text-on-surface font-semibold px-md py-1.5 rounded-lg text-sm hover:bg-surface-container-high transition-colors focus:outline-none">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive script block -->
+    <script>
+        // Core Constants
+        const API_URL = '';
+        const sessionId = uuidv4();
+        let activeNav = 'chat';
+        let processedFiles = new Set();
+        let selectedFocusFile = 'Auto';
+        let edaCache = {};
+        let rightDrawerOpen = false;
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let isRecording = false;
+        let messages = [];
+        let activeVault = 'default';
+
+        // Load profile on start
+        window.addEventListener('DOMContentLoaded', () => {
+            loadProfileUI();
+        });
+
+        function loadProfileUI() {
+            const sessionData = localStorage.getItem('cognos_session');
+            if(sessionData) {
+                const session = JSON.parse(sessionData);
+                const meta = session.user?.user_metadata || {};
+                
+                // Update Sidebar
+                document.getElementById('sidebar-profile-name').innerText = meta.full_name || 'My Profile';
+                document.getElementById('sidebar-profile-title').innerText = meta.job_title || session.user?.email || 'View & Edit Details';
+                
+                // Pre-fill Modal
+                document.getElementById('profile-name').value = meta.full_name || '';
+                document.getElementById('profile-job').value = meta.job_title || '';
+                document.getElementById('profile-bio').value = meta.bio || '';
+            }
+        }
+
+        function openProfileModal() {
+            loadProfileUI();
+            const modal = document.getElementById('profile-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.classList.remove('opacity-0'), 10);
+            document.getElementById('profile-status').classList.add('hidden');
+        }
+
+        function closeProfileModal() {
+            const modal = document.getElementById('profile-modal');
+            modal.classList.add('opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 350);
+        }
+
+        async function saveProfile(e) {
+            e.preventDefault();
+            const name = document.getElementById('profile-name').value;
+            const job = document.getElementById('profile-job').value;
+            const bio = document.getElementById('profile-bio').value;
+            const btn = document.getElementById('profile-save-btn');
+            const status = document.getElementById('profile-status');
+            
+            btn.disabled = true;
+            btn.innerText = 'Saving...';
+            status.classList.add('hidden');
+            
+            try {
+                const sessionData = localStorage.getItem('cognos_session');
+                if(!sessionData) throw new Error("Not logged in");
+                const session = JSON.parse(sessionData);
+                
+                const payload = {
+                    access_token: session.access_token,
+                    refresh_token: session.refresh_token || '',
+                    metadata: {
+                        full_name: name,
+                        job_title: job,
+                        bio: bio
+                    }
+                };
+                
+                const res = await fetch(`${API_URL}/auth/profile`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const data = await res.json();
+                if(res.ok) {
+                    // Update local storage
+                    session.user.user_metadata = data.user_metadata;
+                    localStorage.setItem('cognos_session', JSON.stringify(session));
+                    
+                    loadProfileUI();
+                    status.innerText = "Profile saved successfully!";
+                    status.className = "text-xs text-center font-bold text-primary mt-1";
+                    setTimeout(() => closeProfileModal(), 1000);
+                } else {
+                    status.innerText = data.detail || "Failed to save profile.";
+                    status.className = "text-xs text-center font-bold text-error mt-1";
+                }
+            } catch (err) {
+                status.innerText = "Connection error.";
+                status.className = "text-xs text-center font-bold text-error mt-1";
+            } finally {
+                status.classList.remove('hidden');
+                btn.disabled = false;
+                btn.innerText = 'Save Profile';
+            }
+        }
+
+        // Fetch all available vaults from backend
+        async function refreshVaults() {
+            try {
+                const res = await fetch(`${API_URL}/vaults`);
+                if(!res.ok) throw new Error();
+                const data = await res.json();
+                
+                const select = document.getElementById('active-vault-select');
+                select.innerHTML = '';
+                
+                if (data.vaults && data.vaults.length) {
+                    data.vaults.forEach(v => {
+                        const opt = document.createElement('option');
+                        opt.value = v;
+                        opt.innerText = v;
+                        select.appendChild(opt);
+                    });
+                }
+                
+                // Keep the selection synchronized
+                if (data.vaults.includes(activeVault)) {
+                    select.value = activeVault;
+                } else {
+                    activeVault = data.vaults[0] || 'default';
+                    select.value = activeVault;
+                }
+            } catch(e) {
+                console.error("Failed to fetch vaults:", e);
+            }
+        }
+
+        // Switch active vault
+        async function switchActiveVault() {
+            const select = document.getElementById('active-vault-select');
+            activeVault = select.value;
+            
+            // Clear current chat state and file list
+            messages = [];
+            processedFiles.clear();
+            selectedFocusFile = 'Auto';
+            
+            document.getElementById('messages-container').innerHTML = `
+                <div id="starter-questions-container" class="flex flex-col gap-sm justify-center items-center h-full max-w-lg mx-auto">
+                    <div class="text-center mb-md">
+                        <span class="material-symbols-outlined text-[48px] text-primary/60">chat_bubble</span>
+                        <h3 class="font-headline-md text-on-surface font-semibold text-lg mt-xs">Ask anything about your documents</h3>
+                        <p class="text-on-surface-variant text-xs mt-1">Upload files to get recommended starter prompts, or write your query below.</p>
+                    </div>
+                    <div id="starter-questions-list" class="w-full flex flex-col gap-sm"></div>
+                </div>
+            `;
+            document.getElementById('eda-bento-grid').innerHTML = '';
+            document.getElementById('eda-table-container').innerHTML = '<div class="text-center text-xs text-on-surface-variant py-md">No analytical summaries loaded. Select a spreadsheet from Context Ingestion.</div>';
+            document.getElementById('summary-document-body').innerHTML = '<p class="text-center text-xs py-xl text-on-surface-variant/50">Click "Compile Report" to synthesize vault file contexts.</p>';
+            
+            // Reset focus file selection dropdown
+            const focusSelect = document.getElementById('focus-file-select');
+            focusSelect.innerHTML = '<option value="Auto">Auto (All Files / RAG)</option>';
+            focusSelect.value = 'Auto';
+            
+            updateFocusUI();
+            
+            // Sync from Cloud (Hybrid Architecture)
+            try {
+                focusSelect.innerHTML = '<option value="Auto">Syncing from Cloud...</option>';
+                await fetch(`${API_URL}/vault/sync/${encodeURIComponent(activeVault)}`, { method: 'POST' });
+                focusSelect.innerHTML = '<option value="Auto">Auto (All Files / RAG)</option>';
+            } catch(e) {
+                console.error("Failed to sync vault:", e);
+            }
+            
+            // Reload files for this vault
+            await refreshFiles();
+        }
+
+        // Prompt user to create new vault
+        async function createNewVaultPrompt() {
+            const name = prompt("Enter a name for the new vault:");
+            if (!name) return;
+            const cleanName = name.trim();
+            if (!cleanName) return;
+            
+            try {
+                const res = await fetch(`${API_URL}/vaults`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: cleanName })
+                });
+                if(!res.ok) throw new Error(await res.text());
+                
+                // Refresh vault lists, then switch to newly created vault
+                activeVault = cleanName;
+                await refreshVaults();
+                await switchActiveVault();
+            } catch(e) {
+                alert(`Failed to create vault: ${e.message}`);
+            }
+        }
+
+        // Delete active vault
+        async function deleteActiveVaultConfirm() {
+            if (activeVault === 'default') {
+                alert("The 'default' vault cannot be deleted.");
+                return;
+            }
+            if (!confirm(`Are you sure you want to delete vault '${activeVault}' and all its files? This action is permanent and cannot be undone.`)) {
+                return;
+            }
+            
+            try {
+                const res = await fetch(`${API_URL}/vaults/${encodeURIComponent(activeVault)}`, {
+                    method: 'DELETE'
+                });
+                if(!res.ok) throw new Error(await res.text());
+                
+                activeVault = 'default';
+                await refreshVaults();
+                await switchActiveVault();
+            } catch(e) {
+                alert(`Failed to delete vault: ${e.message}`);
+            }
+        }
+
+
+
+        // Custom UUID Helper
+        function uuidv4() {
+            return ([1e7]+-1e3+-4e3+-8e3+-11e9).replace(/[018]/g, c =>
+                (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)
+            );
+        }
+
+        // On Load Initializer
+        window.addEventListener('DOMContentLoaded', () => {
+            checkAPIStatus();
+            refreshVaults().then(() => {
+                refreshFiles();
+            });
+            
+            // Auto resize text prompt textareas
+            const tx = document.getElementById('prompt-input');
+            tx.addEventListener('input', () => {
+                tx.style.height = 'auto';
+                tx.style.height = tx.scrollHeight + 'px';
+            });
+            
+            // Drop zone configurations
+            const dz = document.getElementById('drop-zone');
+            ['dragenter', 'dragover'].forEach(name => {
+                dz.addEventListener(name, e => {
+                    e.preventDefault();
+                    dz.classList.add('border-primary', 'bg-surface-container/80');
+                });
+            });
+            ['dragleave', 'drop'].forEach(name => {
+                dz.addEventListener(name, e => {
+                    e.preventDefault();
+                    dz.classList.remove('border-primary', 'bg-surface-container/80');
+                });
+            });
+            dz.addEventListener('drop', e => {
+                const files = e.dataTransfer.files;
+                if(files.length) uploadFileList(files);
+            });
+
+            // Modal drop zone configurations
+            const mdz = document.getElementById('modal-drop-zone');
+            ['dragenter', 'dragover'].forEach(name => {
+                mdz.addEventListener(name, e => {
+                    e.preventDefault();
+                    mdz.classList.add('border-primary', 'bg-surface-container/80');
+                });
+            });
+            ['dragleave', 'drop'].forEach(name => {
+                mdz.addEventListener(name, e => {
+                    e.preventDefault();
+                    mdz.classList.remove('border-primary', 'bg-surface-container/80');
+                });
+            });
+            mdz.addEventListener('drop', e => {
+                const files = e.dataTransfer.files;
+                if(files.length && currentlyManagingVault) {
+                    uploadModalFilesList(files);
+                }
+            });
+            mdz.addEventListener('click', triggerModalFileInput);
+        });
+
+        // Backend Status Checker
+        async function checkAPIStatus() {
+            const badge = document.getElementById('status-badge');
+            try {
+                const res = await fetch(`${API_URL}/`);
+                if(res.ok) {
+                    badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span> Backend Online`;
+                    badge.className = "flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium border border-primary/30 bg-primary/5 text-primary";
+                } else {
+                    throw new Error("API Offline");
+                }
+            } catch(e) {
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-error animate-pulse"></span> Backend Offline`;
+                badge.className = "flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium border border-error/30 bg-error/5 text-error";
+            }
+        }
+
+        // Theme Manager
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if(html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                html.classList.add('light');
+                icon.innerText = 'dark_mode';
+            } else {
+                html.classList.remove('light');
+                html.classList.add('dark');
+                icon.innerText = 'light_mode';
+            }
+        }
+
+        // Right Drawer Toggle
+        function toggleRightDrawer() {
+            const drawer = document.getElementById('right-drawer');
+            const overlay = document.getElementById('right-drawer-overlay');
+            const toggleBtn = document.getElementById('drawer-toggle-btn');
+            rightDrawerOpen = !rightDrawerOpen;
+            if(rightDrawerOpen) {
+                drawer.classList.add('open');
+                overlay.classList.add('open');
+                toggleBtn.querySelector('span').innerText = 'right_panel_close';
+            } else {
+                drawer.classList.remove('open');
+                overlay.classList.remove('open');
+                toggleBtn.querySelector('span').innerText = 'right_panel_open';
+            }
+        }
+
+        // Nav Tab Switched Handler
+        function switchTab(tabId) {
+            activeNav = tabId;
+            ['chat', 'analyst', 'summary', 'vaults-mgr'].forEach(t => {
+                const view = document.getElementById(`view-${t}`);
+                const btn = document.getElementById(`tab-${t}-btn`);
+                if(t === tabId) {
+                    view.classList.remove('hidden');
+                    if (btn) btn.className = "text-primary border-b-2 border-primary pb-1 font-label-md text-label-md py-xs focus:outline-none transition-all";
+                    if(t === 'vaults-mgr') {
+                        renderVaultCards();
+                    }
+                } else {
+                    view.classList.add('hidden');
+                    if (btn) btn.className = "text-on-surface-variant hover:text-primary transition-colors pb-xs font-label-md text-label-md focus:outline-none transition-all";
+                }
+            });
+        }
+
+        // Vault Workspace & modal helper functions
+        let vaultsDetailsCache = [];
+        let currentlyManagingVault = '';
+
+        async function renderVaultCards() {
+            try {
+                const res = await fetch(`${API_URL}/vaults`);
+                if(!res.ok) throw new Error();
+                const data = await res.json();
+                
+                vaultsDetailsCache = data.details || [];
+                
+                const grid = document.getElementById('vault-cards-grid');
+                grid.innerHTML = '';
+                
+                vaultsDetailsCache.forEach(v => {
+                    const card = document.createElement('div');
+                    const isActive = v.name === activeVault;
+                    card.className = `glass-panel p-md flex flex-col justify-between hover-lift min-h-[160px] relative overflow-hidden transition-all duration-300 ${isActive ? 'border-primary shadow-[0_0_12px_rgba(0,230,118,0.15)]' : ''}`;
+                    card.innerHTML = `
+                        <div class="flex flex-col gap-xs text-left">
+                            <div class="flex items-center justify-between">
+                                <span class="material-symbols-outlined ${isActive ? 'text-primary' : 'text-on-surface-variant'} text-[28px]">folder_special</span>
+                                ${isActive ? '<span class="text-[10px] font-bold px-2 py-0.5 bg-primary/10 border border-primary/20 text-primary rounded-full uppercase tracking-wider">Active</span>' : ''}
+                            </div>
+                            <h3 class="font-headline-md text-on-surface font-semibold text-base mt-sm truncate" title="${v.name}">${v.name}</h3>
+                            <p class="text-xs text-on-surface-variant mt-0.5">${v.file_count} document${v.file_count === 1 ? '' : 's'}</p>
+                        </div>
+                        
+                        <div class="flex items-center gap-sm mt-md pt-sm border-t border-outline-variant/30">
+                            <button onclick="activateVaultFromCard('${v.name}')" class="flex-1 bg-surface-container hover:bg-surface-container-high border border-outline-variant rounded-lg py-1.5 text-xs text-on-surface text-center font-semibold transition-colors focus:outline-none">Select</button>
+                            <button onclick="manageVaultFilesFromCard('${v.name}')" class="flex-1 bg-surface-container hover:bg-surface-container-high border border-outline-variant rounded-lg py-1.5 text-xs text-on-surface text-center font-semibold transition-colors focus:outline-none">Manage</button>
+                            ${v.name !== 'default' ? `
+                            <button onclick="deleteVaultFromCard('${v.name}')" class="text-on-surface-variant hover:text-error transition-colors p-1 flex items-center justify-center" title="Delete Vault">
+                                <span class="material-symbols-outlined text-[18px]">delete_forever</span>
+                            </button>` : '<div class="w-[26px]"></div>'}
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            } catch(e) {
+                console.error("Failed to render vault cards:", e);
+            }
+        }
+
+        function activateVaultFromCard(vaultName) {
+            const select = document.getElementById('active-vault-select');
+            select.value = vaultName;
+            switchActiveVault().then(() => {
+                switchTab('chat');
+            });
+        }
+
+        async function deleteVaultFromCard(vaultName) {
+            if (vaultName === 'default') return;
+            if (!confirm(`Delete vault '${vaultName}' and all its files?`)) return;
+            try {
+                const res = await fetch(`${API_URL}/vaults/${encodeURIComponent(vaultName)}`, {
+                    method: 'DELETE'
+                });
+                if(!res.ok) throw new Error(await res.text());
+                if (activeVault === vaultName) {
+                    activeVault = 'default';
+                }
+                await refreshVaults();
+                await renderVaultCards();
+                await switchActiveVault();
+            } catch(e) {
+                alert(`Failed to delete vault: ${e.message}`);
+            }
+        }
+
+        // Modal triggers
+        function triggerModalFileInput() {
+            document.getElementById('modal-file-input').click();
+        }
+
+        async function manageVaultFilesFromCard(vaultName) {
+            currentlyManagingVault = vaultName;
+            document.getElementById('modal-vault-title').innerText = `Manage Vault: ${vaultName}`;
+            
+            // Show modal
+            const modal = document.getElementById('vault-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+            }, 50);
+            
+            await refreshModalFiles();
+        }
+
+        function closeVaultModal() {
+            const modal = document.getElementById('vault-modal');
+            modal.classList.add('opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                currentlyManagingVault = '';
+                renderVaultCards(); // Update file count on cards
+                refreshFiles(); // Refresh main sidebar files list in case current vault was edited
+            }, 300);
+        }
+
+        async function refreshModalFiles() {
+            if (!currentlyManagingVault) return;
+            const list = document.getElementById('modal-files-list');
+            list.innerHTML = `<div class="text-center text-xs text-on-surface-variant py-md">Loading files...</div>`;
+            
+            try {
+                const res = await fetch(`${API_URL}/files?vault=${encodeURIComponent(currentlyManagingVault)}`);
+                if(!res.ok) throw new Error();
+                const data = await res.json();
+                
+                list.innerHTML = '';
+                if(data.files.length === 0) {
+                    list.innerHTML = `<div class="text-center text-on-surface-variant/50 text-xs py-lg">No documents in this vault.</div>`;
+                    return;
+                }
+                
+                data.files.forEach(f => {
+                    const ext = f.name.split('.').pop().toLowerCase();
+                    let icon = 'article';
+                    if(['pdf', 'docx', 'doc', 'txt', 'md'].includes(ext)) icon = 'description';
+                    else if(['csv', 'xlsx', 'xls'].includes(ext)) icon = 'database';
+                    
+                    const item = document.createElement('div');
+                    item.className = "flex items-center justify-between p-sm rounded-lg bg-surface-container/60 border border-outline-variant/20";
+                    item.innerHTML = `
+                        <div class="flex items-center gap-sm overflow-hidden text-left" style="flex:1;">
+                            <span class="material-symbols-outlined text-[18px] text-tertiary">${icon}</span>
+                            <span class="font-label-sm text-xs text-on-surface truncate font-semibold">${f.name}</span>
+                        </div>
+                        <button onclick="deleteFileFromModal('${f.name}')" class="text-on-surface-variant hover:text-error transition-colors p-1" title="Delete file">
+                            <span class="material-symbols-outlined text-[16px]">delete</span>
+                        </button>
+                    `;
+                    list.appendChild(item);
+                });
+            } catch(e) {
+                list.innerHTML = `<div class="text-error text-center text-xs font-semibold py-md">Failed to load files.</div>`;
+            }
+        }
+
+        async function deleteFileFromModal(filename) {
+            if(!confirm(`Delete ${filename} from vault?`)) return;
+            try {
+                const res = await fetch(`${API_URL}/files/${encodeURIComponent(filename)}?vault=${encodeURIComponent(currentlyManagingVault)}`, { method: 'DELETE' });
+                if(res.ok) {
+                    await refreshModalFiles();
+                }
+            } catch(e) {
+                alert(`Delete failed: ${e.message}`);
+            }
+        }
+
+        function handleModalFileUpload(event) {
+            const files = event.target.files;
+            if(files.length) uploadModalFilesList(files);
+        }
+
+        async function uploadModalFilesList(files) {
+            if(!files.length || !currentlyManagingVault) return;
+            const list = document.getElementById('modal-files-list');
+            list.innerHTML = `<div class="text-center text-xs text-on-surface-variant py-md"><span class="w-2 h-2 rounded-full bg-primary animate-ping inline-block mr-2"></span>Ingesting file(s)...</div>`;
+            
+            const formData = new FormData();
+            for(let i=0; i<files.length; i++) {
+                formData.append('files', files[i]);
+            }
+            formData.append('vault', currentlyManagingVault);
+            
+            try {
+                const res = await fetch(`${API_URL}/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+                if(!res.ok) throw new Error(await res.text());
+                await refreshModalFiles();
+            } catch(e) {
+                alert(`Upload failed: ${e.message}`);
+                await refreshModalFiles();
+            }
+        }
+
+        // Upload files interactions
+        function triggerFileInput() {
+            document.getElementById('file-input').click();
+        }
+
+        function handleFileUpload(e) {
+            const files = e.target.files;
+            if(files.length) uploadFileList(files);
+        }
+
+        async function uploadFileList(files) {
+            const count = files.length;
+            const loadingText = document.getElementById('typing-text');
+            const indicator = document.getElementById('typing-indicator');
+            
+            loadingText.innerText = `Ingesting ${count} file(s)...`;
+            indicator.classList.remove('hidden');
+            
+            const formData = new FormData();
+            for(let i=0; i<files.length; i++) {
+                formData.append('files', files[i]);
+            }
+            formData.append('vault', activeVault);
+            
+            try {
+                const res = await fetch(`${API_URL}/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+                if(!res.ok) throw new Error(await res.text());
+                const data = await res.json();
+                
+                // Track files in session state
+                data.files.forEach(f => {
+                    processedFiles.add(f);
+                    // Trigger EDA if spreadsheet
+                    const ext = f.split('.').pop().toLowerCase();
+                    if(['csv', 'xlsx', 'xls'].includes(ext)) {
+                        triggerEDA(f);
+                    }
+                });
+                
+                refreshFiles();
+                triggerStarterQuestions(data.files);
+            } catch(e) {
+                alert(`Upload failed: ${e.message}`);
+            } finally {
+                indicator.classList.add('hidden');
+            }
+        }
+
+        // Vault Refresh list
+        async function refreshFiles() {
+            try {
+                const res = await fetch(`${API_URL}/files?vault=${encodeURIComponent(activeVault)}`);
+                if(!res.ok) throw new Error();
+                const data = await res.json();
+                
+                // Clear list
+                const list = document.getElementById('files-list');
+                const badge = document.getElementById('vault-count-badge');
+                const select = document.getElementById('focus-file-select');
+                
+                list.innerHTML = '';
+                badge.innerText = `${data.files.length} Files`;
+                
+                // Keep the Auto option in selectbox
+                const currentSelectValue = select.value;
+                select.innerHTML = '<option value="Auto">Auto (All Files / RAG)</option>';
+                
+                if(data.files.length === 0) {
+                    list.innerHTML = `<div class="text-center text-on-surface-variant/50 text-xs py-lg">No documents loaded.</div>`;
+                    processedFiles.clear();
+                    updateFocusUI();
+                    return;
+                }
+                
+                data.files.forEach(f => {
+                    processedFiles.add(f.name);
+                    
+                    // Add option to selectbox
+                    const opt = document.createElement('option');
+                    opt.value = f.name;
+                    opt.innerText = f.name;
+                    select.appendChild(opt);
+                    
+                    // Icon and color map
+                    const ext = f.name.split('.').pop().toLowerCase();
+                    let icon = 'article';
+                    let iconColor = 'text-tertiary';
+                    
+                    if(['pdf', 'docx', 'doc', 'txt', 'md'].includes(ext)) {
+                        icon = 'description';
+                        iconColor = 'text-tertiary';
+                    } else if(['py', 'js', 'ts', 'html', 'css', 'json', 'yaml', 'yml'].includes(ext)) {
+                        icon = 'code';
+                        iconColor = 'text-secondary';
+                    } else if(['csv', 'xlsx', 'xls'].includes(ext)) {
+                        icon = 'database';
+                        iconColor = 'text-primary';
+                    } else if(['png', 'jpg', 'jpeg', 'webp'].includes(ext)) {
+                        icon = 'image';
+                        iconColor = 'text-secondary';
+                    } else if(['mp4', 'webm', 'mov'].includes(ext)) {
+                        icon = 'video_file';
+                        iconColor = 'text-secondary';
+                    }
+                    
+                    const sizeStr = formatBytes(f.size);
+                    const status = ['pdf', 'docx', 'doc', 'txt', 'md'].includes(ext) ? 'Parsed' : 'Indexed';
+                    
+                    const item = document.createElement('div');
+                    item.className = "flex items-center justify-between p-sm rounded-lg bg-surface-container border border-outline-variant/30 hover:border-primary/40 transition-colors";
+                    item.innerHTML = `
+                        <div class="flex items-center gap-sm overflow-hidden" style="flex:1;">
+                            <span class="material-symbols-outlined text-[20px] ${iconColor}">${icon}</span>
+                            <div class="flex flex-col overflow-hidden text-left">
+                                <span class="font-label-sm text-label-sm text-on-surface truncate text-xs font-semibold">${f.name}</span>
+                                <span class="text-[9px] text-on-surface-variant">${sizeStr} • ${status}</span>
+                            </div>
+                        </div>
+                        <button onclick="deleteFile('${f.name}')" class="text-on-surface-variant hover:text-error transition-colors p-1" title="Delete file">
+                            <span class="material-symbols-outlined text-[16px]">delete</span>
+                        </button>
+                    `;
+                    list.appendChild(item);
+                });
+                
+                select.value = currentSelectValue;
+                updateFocusUI();
+            } catch(e) {
+                console.error(e);
+            }
+        }
+
+        // File Deletion
+        async function deleteFile(filename) {
+            if(!confirm(`Delete ${filename} from vault?`)) return;
+            try {
+                const res = await fetch(`${API_URL}/files/${encodeURIComponent(filename)}?vault=${encodeURIComponent(activeVault)}`, { method: 'DELETE' });
+                if(res.ok) {
+                    processedFiles.delete(filename);
+                    delete edaCache[filename];
+                    if(selectedFocusFile === filename) selectedFocusFile = 'Auto';
+                    refreshFiles();
+                }
+            } catch(e) {
+                alert(`Delete failed: ${e.message}`);
+            }
+        }
+
+        // Starter Questions Generation
+        async function triggerStarterQuestions(filenames) {
+            try {
+                const res = await fetch(`${API_URL}/suggest`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filenames: filenames, vault: activeVault })
+                });
+                if(res.ok) {
+                    const data = await res.json();
+                    const listContainer = document.getElementById('starter-questions-list');
+                    const container = document.getElementById('starter-questions-container');
+                    
+                    listContainer.innerHTML = '';
+                    if(data.questions && data.questions.length) {
+                        container.classList.remove('hidden');
+                        data.questions.forEach(q => {
+                            const btn = document.createElement('button');
+                            btn.className = "w-full bg-surface-container hover:bg-surface-container-high border border-outline-variant rounded-lg p-sm text-left font-body-sm text-xs text-on-surface transition-colors active:scale-95 hover:border-primary/30";
+                            btn.innerText = q;
+                            btn.onclick = () => {
+                                document.getElementById('prompt-input').value = q;
+                                submitPrompt();
+                            };
+                            listContainer.appendChild(btn);
+                        });
+                    }
+                }
+            } catch(e) {
+                console.error(e);
+            }
+        }
+
+        // Focus UI Previews Update
+        function updateFocusUI() {
+            const select = document.getElementById('focus-file-select');
+            selectedFocusFile = select.value;
+            const preview = document.getElementById('focus-preview-area');
+            preview.innerHTML = '';
+            
+            if(selectedFocusFile === 'Auto') {
+                preview.innerHTML = `<div class="text-center text-[10px] text-on-surface-variant/40 py-2 border border-dashed border-outline-variant/30 rounded-lg">Adaptive RAG indexing across all files</div>`;
+                return;
+            }
+            
+            const ext = selectedFocusFile.split('.').pop().toLowerCase();
+            if(['png', 'jpg', 'jpeg', 'webp'].includes(ext)) {
+                preview.innerHTML = `
+                    <div class="relative rounded-lg overflow-hidden border border-outline-variant group cursor-pointer hover-lift">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#0d141a] to-transparent z-10"></div>
+                        <img class="w-full h-32 object-cover opacity-85 group-hover:opacity-100 transition-opacity duration-300" src="${API_URL}/static/uploads/${encodeURIComponent(activeVault)}/${encodeURIComponent(selectedFocusFile)}" alt="Focus Preview" onerror="loadFallbackImage(this)"/>
+                        <div class="absolute bottom-xs left-xs z-20 flex items-center gap-xs">
+                            <span class="material-symbols-outlined text-[14px] text-secondary">image</span>
+                            <span class="text-[10px] font-semibold text-white truncate max-w-[150px]">${selectedFocusFile}</span>
+                        </div>
+                    </div>
+                `;
+            } else if(['mp4', 'webm', 'mov'].includes(ext)) {
+                preview.innerHTML = `
+                    <div class="rounded-lg overflow-hidden border border-outline-variant p-1 bg-surface-container">
+                        <video controls class="w-full h-32 object-cover">
+                            <source src="${API_URL}/static/uploads/${encodeURIComponent(activeVault)}/${encodeURIComponent(selectedFocusFile)}" type="video/${ext === 'mov' ? 'mp4' : ext}">
+                        </video>
+                        <div class="p-xs flex items-center gap-xs">
+                            <span class="material-symbols-outlined text-[14px] text-secondary">video_file</span>
+                            <span class="text-[10px] text-on-surface truncate">${selectedFocusFile}</span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                let icon = 'description';
+                let color = 'text-tertiary';
+                if(['csv', 'xlsx', 'xls'].includes(ext)) {
+                    icon = 'database';
+                    color = 'text-primary';
+                }
+                preview.innerHTML = `
+                    <div class="flex items-center gap-md p-md rounded-xl bg-surface-container border border-outline-variant hover-lift">
+                        <span class="material-symbols-outlined text-[24px] ${color}">${icon}</span>
+                        <div class="flex flex-col text-left overflow-hidden">
+                            <span class="font-label-sm text-xs text-on-surface truncate font-semibold">${selectedFocusFile}</span>
+                            <span class="text-[10px] text-on-surface-variant mt-0.5">Focused File Context</span>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Image loading fallback if static files direct loads mismatch
+        function loadFallbackImage(el) {
+            el.src = "https://lh3.googleusercontent.com/aida-public/AB6AXuAJA1PDT_nUv9miHMEPIkK08BDmnCbrV6y83cwx2Fx_yneOwMwZt7Gkf40l9qmYyFpngoS6ycu5XDwUB6aGZUG1B3h1f9hkhcUeN-QK3d3mBKsPS8RRo5TSlv-E3EU0mOh7zkwdeV0DSNoOAA_T3zLGoXUjg3mUwYlrpbTzH1Aox5LZ2pky84bqFR7NpL1uqGKAIqrbHPfiIxKrH04HaHGeXBQXFj_5QV7ctYmMuhUW68XgVano1VT7g0RUA7zOsfPvguEJgc0Zew";
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('cognos_session');
+            window.location.href = '/';
+        }
+
+        // Byte Formatter
+        function formatBytes(bytes, decimals = 1) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const dm = decimals < 0 ? 0 : decimals;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+        }
+
+        // Post chat submit prompt
+        function handlePromptKeydown(e) {
+            if(e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                submitPrompt();
+            }
+        }
+
+        async function submitPrompt() {
+            const input = document.getElementById('prompt-input');
+            const prompt = input.value.trim();
+            if(!prompt) return;
+            
+            input.value = '';
+            input.style.height = 'auto';
+            
+            // Remove starter question overlay
+            const starter = document.getElementById('starter-questions-container');
+            if(starter) starter.classList.add('hidden');
+            
+            // Render user bubble
+            appendMessage('user', prompt);
+            
+            // Animate pipeline
+            updatePipelineStatus('running', 1);
+            
+            // Prepare streaming target
+            const assistantIndex = messages.length;
+            appendMessage('assistant', '');
+            const bubble = document.getElementById(`msg-body-${assistantIndex}`);
+            const sourcesContainer = document.getElementById(`msg-sources-${assistantIndex}`);
+            
+            // Fetch streaming response from FastAPI
+            try {
+                const body = {
+                    message: prompt,
+                    mode: document.getElementById('agent-mode-select').value,
+                    critique_loops: parseInt(document.getElementById('critique-loops-select').value),
+                    session_id: sessionId,
+                    active_files: Array.from(processedFiles),
+                    focus_file: selectedFocusFile === 'Auto' ? null : selectedFocusFile,
+                    vault: activeVault
+                };
+                
+                const res = await fetch(`${API_URL}/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                
+                if(!res.ok) throw new Error("Connection failed");
+                
+                const reader = res.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '';
+                let currentEvent = '';
+                let fullAnswer = '';
+                
+                while(true) {
+                    const { done, value } = await reader.read();
+                    if(done) break;
+                    
+                    buffer += decoder.decode(value);
+                    const lines = buffer.split('\n');
+                    buffer = lines.pop(); // Keep incomplete lines in buffer
+                    
+                    for(let i=0; i<lines.length; i++) {
+                        const line = lines[i].trim();
+                        if(line.startsWith('event:')) {
+                            currentEvent = line.split(':', 2)[1].trim();
+                        } else if(line.startsWith('data:')) {
+                            const dataVal = line.substring(5).trim();
+                            if(currentEvent === 'token') {
+                                try {
+                                    const parsed = JSON.parse(dataVal);
+                                    fullAnswer += parsed;
+                                } catch(e) {
+                                    fullAnswer += dataVal;
+                                }
+                                bubble.innerHTML = parseMarkdownToHTML(fullAnswer);
+                                scrollMessagesToBottom();
+                            } else if(currentEvent === 'status') {
+                                let msg = dataVal;
+                                try { msg = JSON.parse(dataVal); } catch(e){}
+                                updatePipelineStatusFromLog(msg);
+                            } else if(currentEvent === 'error') {
+                                bubble.innerHTML = `<span class="text-error font-semibold">Error: ${dataVal}</span>`;
+                            } else if(currentEvent === 'done') {
+                                updatePipelineStatus('idle', 5);
+                            }
+                        }
+                    }
+                }
+                
+                // Final save to array history
+                messages.push({ role: 'user', content: prompt });
+                messages.push({ role: 'assistant', content: fullAnswer });
+                
+                // Post synthesising check if voice mode active or speaker enabled
+                addSpeakerButton(assistantIndex, fullAnswer);
+                
+            } catch(e) {
+                bubble.innerHTML = `<span class="text-error font-semibold">Connection failed: ${e.message}</span>`;
+                updatePipelineStatus('error', 0);
+            }
+        }
+
+        // Timeline log processing
+        function updatePipelineStatusFromLog(msg) {
+            const lower = msg.toLowerCase();
+            let step = 1;
+            if(lower.includes('routing')) {
+                step = 1;
+            } else if(lower.includes('retriev') || lower.includes('search') || lower.includes('hybrid') || lower.includes('read')) {
+                step = 2;
+            } else if(lower.includes('rank')) {
+                step = 3;
+            } else if(lower.includes('critique') || lower.includes('review') || lower.includes('refin')) {
+                step = 4;
+            } else if(lower.includes('stream')) {
+                step = 5;
+            }
+            updatePipelineStatus('running', step, msg);
+        }
+
+        function updatePipelineStatus(status, activeStep, customLogText = '') {
+            const statusDot = document.getElementById('pipeline-status-dot');
+            const statusText = document.getElementById('pipeline-status-text');
+            
+            if(status === 'running') {
+                statusDot.className = "w-2 h-2 rounded-full bg-primary animate-pulse";
+                statusText.innerText = "Running";
+            } else if(status === 'error') {
+                statusDot.className = "w-2 h-2 rounded-full bg-error animate-pulse";
+                statusText.innerText = "Error";
+            } else {
+                statusDot.className = "w-2 h-2 rounded-full bg-gray-400";
+                statusText.innerText = "Idle";
+            }
+
+            // Highlight timeline steps
+            for(let i=1; i<=5; i++) {
+                const item = document.getElementById(`step-${i}`);
+                const icon = document.getElementById(`step-icon-${i}`);
+                const title = document.getElementById(`step-title-${i}`);
+                const desc = document.getElementById(`step-desc-${i}`);
+                
+                if(i === activeStep) {
+                    item.className = "flex items-start gap-sm relative z-10 scale-105 duration-200 transition-all";
+                    icon.className = "w-6 h-6 rounded-full bg-primary-container/20 border border-primary glow-active flex items-center justify-center flex-shrink-0 mt-0.5 text-primary text-[12px] font-bold";
+                    title.className = "font-label-md text-label-md text-primary font-bold";
+                    if(customLogText) {
+                        desc.innerText = customLogText;
+                        desc.className = "font-body-sm text-body-sm text-primary/80 text-[10px]";
+                    } else {
+                        desc.className = "font-body-sm text-body-sm text-primary/70 text-[10px]";
+                    }
+                } else if(i < activeStep) {
+                    item.className = "flex items-start gap-sm relative z-10 opacity-80 transition-all";
+                    icon.className = "w-6 h-6 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center flex-shrink-0 mt-0.5 text-[12px] text-primary bg-primary/10 border-primary/30";
+                    title.className = "font-label-md text-label-md text-on-surface font-semibold";
+                    desc.className = "font-body-sm text-body-sm text-on-surface-variant text-[10px]";
+                } else {
+                    item.className = "flex items-start gap-sm relative z-10 opacity-40 transition-all";
+                    icon.className = "w-6 h-6 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center flex-shrink-0 mt-0.5 text-[12px] text-on-surface-variant";
+                    title.className = "font-label-md text-label-md text-on-surface-variant";
+                    desc.className = "font-body-sm text-body-sm text-on-surface-variant text-[10px]";
+                }
+            }
+        }
+
+        // Dynamic Chat Bubbles Rendering
+        function appendMessage(role, content) {
+            const container = document.getElementById('messages-container');
+            const idx = messages.length;
+            
+            const row = document.createElement('div');
+            row.className = role === 'user' ? "flex justify-end w-full" : "flex justify-start w-full";
+            
+            if(role === 'user') {
+                row.innerHTML = `
+                    <div class="bg-surface-variant border border-outline-variant rounded-2xl rounded-tr-sm p-md max-w-[85%] text-left">
+                        <div class="flex items-center gap-xs mb-sm opacity-60 text-xs">
+                            <span class="material-symbols-outlined text-[16px]">account_circle</span>
+                            <span class="font-semibold">You</span>
+                        </div>
+                        <p class="font-body-md text-body-md text-on-surface whitespace-pre-wrap">${content}</p>
+                    </div>
+                `;
+            } else {
+                row.innerHTML = `
+                    <div class="glass-panel border-outline-variant rounded-2xl rounded-tl-sm p-md max-w-[90%] text-left relative group">
+                        <div class="flex items-center gap-sm mb-sm justify-between">
+                            <div class="flex items-center gap-sm">
+                                <div class="w-6 h-6 rounded-full bg-primary-container/20 flex items-center justify-center border border-primary/30">
+                                    <span class="material-symbols-outlined text-primary text-[14px]">smart_toy</span>
+                                </div>
+                                <div class="flex flex-col">
+                                    <span class="font-label-sm text-xs font-semibold text-on-surface">Cognos Assistant</span>
+                                </div>
+                            </div>
+                            <div id="msg-controls-${idx}" class="flex gap-sm opacity-0 group-hover:opacity-100 transition-opacity">
+                                <!-- JS appends speak button later -->
+                            </div>
+                        </div>
+                        <p id="msg-body-${idx}" class="font-body-md text-body-md text-on-surface whitespace-pre-wrap leading-relaxed">${content}</p>
+                        <div id="msg-sources-${idx}" class="flex flex-wrap gap-xs mt-md"></div>
+                    </div>
+                `;
+            }
+            
+            container.appendChild(row);
+            scrollMessagesToBottom();
+        }
+
+        function addSpeakerButton(idx, text) {
+            const controls = document.getElementById(`msg-controls-${idx}`);
+            if(!controls) return;
+            controls.innerHTML = `
+                <button onclick="speakText('${idx}', ${JSON.stringify(text).replace(/"/g, '&quot;')})" class="text-on-surface-variant hover:text-primary p-0.5 rounded transition-colors" title="Speak text">
+                    <span class="material-symbols-outlined text-[16px]">volume_up</span>
+                </button>
+            `;
+        }
+
+        function scrollMessagesToBottom() {
+            const container = document.getElementById('messages-container');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Voice mic recorder handler
+        async function toggleRecording() {
+            const btn = document.getElementById('mic-btn');
+            if(isRecording) {
+                // Stop recording
+                mediaRecorder.stop();
+                isRecording = false;
+                btn.className = "p-2 rounded-full text-on-surface-variant hover:text-error hover:bg-error/10 transition-colors flex-shrink-0";
+                btn.title = "Record Voice Query";
+            } else {
+                // Start recording
+                if(!navigator.mediaDevices) {
+                    alert("Audio input is not supported in this browser environment.");
+                    return;
+                }
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    audioChunks = [];
+                    mediaRecorder = new MediaRecorder(stream);
+                    mediaRecorder.addEventListener('dataavailable', e => audioChunks.push(e.data));
+                    mediaRecorder.addEventListener('stop', uploadVoiceBytes);
+                    
+                    mediaRecorder.start();
+                    isRecording = true;
+                    btn.className = "p-2 rounded-full text-white bg-error hover:bg-error/80 transition-colors flex-shrink-0 animate-pulse";
+                    btn.title = "Recording... Click to stop";
+                } catch(e) {
+                    alert(`Microphone access denied: ${e.message}`);
+                }
+            }
+        }
+
+        async function uploadVoiceBytes() {
+            const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+            const indicator = document.getElementById('typing-indicator');
+            const loadingText = document.getElementById('typing-text');
+            
+            loadingText.innerText = "Transcribing voice query...";
+            indicator.classList.remove('hidden');
+            
+            const formData = new FormData();
+            formData.append('file', audioBlob, 'query_audio.wav');
+            
+            try {
+                const res = await fetch(`${API_URL}/transcribe`, {
+                    method: 'POST',
+                    body: formData
+                });
+                if(!res.ok) throw new Error();
+                const data = await res.json();
+                if(data.text) {
+                    document.getElementById('prompt-input').value = data.text;
+                    submitPrompt();
+                }
+            } catch(e) {
+                alert("Transcription failed.");
+            } finally {
+                indicator.classList.add('hidden');
+            }
+        }
+
+        // Speak synthesized response (TTS)
+        async function speakText(idx, text) {
+            const indicator = document.getElementById('typing-indicator');
+            const loadingText = document.getElementById('typing-text');
+            
+            loadingText.innerText = "Synthesizing audio speech...";
+            indicator.classList.remove('hidden');
+            
+            try {
+                const res = await fetch(`${API_URL}/synthesize`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: text })
+                });
+                if(!res.ok) throw new Error();
+                const blob = await res.blob();
+                const audioUrl = URL.createObjectURL(blob);
+                const audio = new Audio(audioUrl);
+                audio.play();
+            } catch(e) {
+                alert("TTS Synthesis failed.");
+            } finally {
+                indicator.classList.add('hidden');
+            }
+        }
+
+        // EDA Spreadsheet analysis
+        async function triggerEDA(filename) {
+            try {
+                const res = await fetch(`${API_URL}/eda`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filename: filename, vault: activeVault })
+                });
+                if(res.ok) {
+                    const data = await res.json();
+                    edaCache[filename] = data;
+                    renderEDA(filename);
+                }
+            } catch(e) {
+                console.error(e);
+            }
+        }
+
+        function renderEDA(filename) {
+            const data = edaCache[filename];
+            if(!data) return;
+            
+            const grid = document.getElementById('eda-bento-grid');
+            
+            // Calculate null values count
+            let nullCount = 0;
+            if(data.null_counts) {
+                Object.values(data.null_counts).forEach(v => nullCount += v);
+            }
+            
+            const missingClass = nullCount > 0 ? "glass-panel border-error/35 bg-error/5 p-md flex flex-col relative overflow-hidden" : "glass-panel p-md flex flex-col relative overflow-hidden";
+            const missingIconColor = nullCount > 0 ? "text-error" : "text-primary";
+            const missingIcon = nullCount > 0 ? "error_outline" : "check_circle";
+            const missingDetails = nullCount > 0 ? `Concentrated in missing keys` : `Spreadsheet is fully parsed`;
+            
+            // Generate numeric distribution bars
+            let skewHtml = '';
+            if(data.numeric_stats) {
+                const cols = Object.keys(data.numeric_stats).slice(0, 2);
+                cols.forEach(col => {
+                    const stats = data.numeric_stats[col];
+                    const avg = stats.mean || 0;
+                    const max = stats.max || 1;
+                    const ratio = Math.min(100, Math.max(0, (avg / max) * 100));
+                    skewHtml += `
+                        <div class="flex flex-col text-xs gap-1 mt-2">
+                            <div class="flex justify-between text-[11px] text-on-surface-variant">
+                                <span>${col}</span>
+                                <span>${avg.toFixed(1)} avg</span>
+                            </div>
+                            <div class="w-full bg-surface-container h-1 rounded-full overflow-hidden">
+                                <div class="bg-secondary h-full" style="width: ${ratio}%"></div>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                skewHtml = `<div class="text-[10px] text-on-surface-variant/40 mt-sm">No numeric distribution.</div>`;
+            }
+            
+            grid.innerHTML = `
+                <div class="glass-panel p-md flex flex-col">
+                    <div class="flex items-center gap-sm mb-sm text-on-surface-variant text-[11px] uppercase tracking-wider">
+                        <span class="material-symbols-outlined text-[18px]">table_rows</span>
+                        <span>Rows Count</span>
+                    </div>
+                    <div class="font-display-lg text-headline-lg font-black text-on-surface mt-auto">${data.rows.toLocaleString()}</div>
+                </div>
+                
+                <div class="glass-panel p-md flex flex-col">
+                    <div class="flex items-center gap-sm mb-sm text-on-surface-variant text-[11px] uppercase tracking-wider">
+                        <span class="material-symbols-outlined text-[18px]">view_column</span>
+                        <span>Columns Count</span>
+                    </div>
+                    <div class="font-display-lg text-headline-lg font-black text-on-surface mt-auto">${data.columns}</div>
+                </div>
+                
+                <div class="${missingClass}">
+                    <div class="flex items-center gap-sm mb-sm ${missingIconColor} text-[11px] uppercase tracking-wider">
+                        <span class="material-symbols-outlined text-[18px]">${missingIcon}</span>
+                        <span>Missing Values</span>
+                    </div>
+                    <div class="font-display-lg text-headline-lg font-black text-on-surface mt-auto">${nullCount}</div>
+                    <p class="text-[9px] text-on-surface-variant mt-1 truncate">${missingDetails}</p>
+                </div>
+                
+                <div class="glass-panel p-md flex flex-col justify-between">
+                    <div class="flex items-center gap-sm text-on-surface-variant text-[11px] uppercase tracking-wider">
+                        <span class="material-symbols-outlined text-[18px]">analytics</span>
+                        <span>Distribution</span>
+                    </div>
+                    <div class="mt-xs">
+                        ${skewHtml}
+                    </div>
+                </div>
+            `;
+            
+            // Render Description stats table
+            const tableContainer = document.getElementById('eda-table-container');
+            if(data.numeric_stats) {
+                const cols = Object.keys(data.numeric_stats);
+                const firstColStats = data.numeric_stats[cols[0]];
+                const statKeys = Object.keys(firstColStats); // count, mean, std, min, etc.
+                
+                let ths = '<th class="p-sm text-left font-semibold sticky top-0 bg-[#0F1319] dark:bg-[#0F1319] border-b border-outline-variant/30 text-xs">Metric</th>';
+                cols.forEach(col => {
+                    ths += `<th class="p-sm text-left font-semibold sticky top-0 bg-[#0F1319] dark:bg-[#0F1319] border-b border-outline-variant/30 text-xs">${col}</th>`;
+                });
+                
+                let trs = '';
+                statKeys.forEach(key => {
+                    let tds = `<td class="p-sm font-medium text-on-surface-variant text-xs">${key}</td>`;
+                    cols.forEach(col => {
+                        const val = data.numeric_stats[col][key];
+                        tds += `<td class="p-sm font-mono text-secondary text-xs">${typeof val === 'number' ? val.toFixed(2) : val}</td>`;
+                    });
+                    trs += `<tr class="border-b border-outline-variant/10 hover:bg-surface-container/30">${tds}</tr>`;
+                });
+                
+                tableContainer.innerHTML = `
+                    <table class="w-full text-left border-collapse">
+                        <thead><tr class="text-on-surface-variant">${ths}</tr></thead>
+                        <tbody class="text-on-surface">${trs}</tbody>
+                    </table>
+                `;
+            } else {
+                tableContainer.innerHTML = `<div class="text-center text-xs text-on-surface-variant py-md">No numeric metrics detected.</div>`;
+            }
+        }
+
+        // Run data python agent query
+        async function runDataAgent() {
+            const input = document.getElementById('analyst-query-input');
+            const query = input.value.trim();
+            const output = document.getElementById('analyst-response');
+            
+            if(!query) return;
+            
+            output.classList.remove('hidden');
+            output.innerHTML = `<div class="flex items-center gap-sm text-xs"><span class="w-2 h-2 rounded-full bg-primary animate-ping"></span> Executing Python Analysis...</div>`;
+            
+            try {
+                const res = await fetch(`${API_URL}/analyze_data`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: query, file_list: Array.from(processedFiles), vault: activeVault })
+                });
+                if(!res.ok) throw new Error();
+                const data = await res.json();
+                output.innerHTML = `
+                    <div class="flex items-center gap-xs text-on-surface-variant mb-xs font-mono text-[10px] uppercase">
+                        <span class="material-symbols-outlined text-[12px]">code</span>
+                        <span>Analysis Result</span>
+                    </div>
+                    <div class="text-xs text-on-surface whitespace-pre-wrap leading-relaxed">${data.answer}</div>
+                `;
+            } catch(e) {
+                output.innerHTML = `<span class="text-error text-xs font-semibold">Execution failed.</span>`;
+            }
+        }
+
+        // Compile Executive Summary synthesiser
+        async function compileExecutiveSummary() {
+            const body = document.getElementById('summary-document-body');
+            const date = document.getElementById('summary-date');
+            
+            body.innerHTML = `<div class="text-center text-xs py-xl text-on-surface-variant"><span class="w-2 h-2 rounded-full bg-primary animate-ping inline-block mr-2"></span>Synthesizing document vault indexes...</div>`;
+            
+            try {
+                const res = await fetch(`${API_URL}/summarize-vault`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filenames: Array.from(processedFiles), vault: activeVault })
+                });
+                if(!res.ok) throw new Error();
+                const data = await res.json();
+                
+                // Set date and title
+                date.innerText = `| ${new Date().toLocaleDateString(undefined, {month: 'short', day: 'numeric', year: 'numeric'})}`;
+                
+                // Parse markdown summary into document format
+                body.innerHTML = parseMarkdownToHTML(data.summary);
+            } catch(e) {
+                body.innerHTML = `<p class="text-error text-center text-xs font-semibold py-xl">Synthesis report compilation failed.</p>`;
+            }
+        }
+
+        function copySynthesisText() {
+            const body = document.getElementById('summary-document-body');
+            navigator.clipboard.writeText(body.innerText).then(() => {
+                alert("Synthesis report text copied to clipboard!");
+            });
+        }
+
+        // Simple Markdown parser for Executive Synthesis
+        function parseMarkdownToHTML(md) {
+            let html = md;
+            
+            // Code Blocks
+            html = html.replace(/```([\s\S]*?)```/g, function(match, p1) {
+                let lines = p1.trim().split('\n');
+                let lang = '';
+                if(lines.length > 0 && !lines[0].includes(' ') && lines[0].length < 15) {
+                   lang = lines.shift();
+                }
+                let code = lines.join('\n');
+                // Escape HTML inside code
+                code = code.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                return `<pre class="bg-[#0A0E12] border border-outline-variant p-md rounded-lg overflow-x-auto my-sm text-secondary font-mono text-[11px] leading-relaxed"><div class="flex items-center gap-2 mb-2 pb-2 border-b border-outline-variant/30 text-[10px] text-on-surface-variant uppercase font-bold tracking-wider"><span class="material-symbols-outlined text-[14px]">code</span>${lang || 'CODE'}</div><code>${code}</code></pre>`;
+            });
+
+            // Inline Code
+            html = html.replace(/`([^`\n]+)`/g, '<code class="bg-surface-container border border-outline-variant rounded px-1.5 py-0.5 text-secondary font-mono text-[11px]">$1</code>');
+            
+            // Headings
+            html = html.replace(/^### (.*$)/gim, '<h3 class="font-semibold text-on-surface text-[16px] mb-2 mt-4">$1</h3>');
+            html = html.replace(/^## (.*$)/gim, '<h2 class="font-semibold text-on-surface text-[18px] border-b border-outline-variant/35 pb-1 mb-3 mt-5">$1</h2>');
+            html = html.replace(/^# (.*$)/gim, '<h1 class="font-bold text-on-surface text-xl mb-4">$1</h1>');
+            
+            // Bullet lists
+            html = html.replace(/^\* (.*$)/gim, '<li class="relative pl-6 mb-2 text-on-surface-variant before:content-[\'•\'] before:absolute before:left-2 before:text-primary before:font-bold">$1</li>');
+            html = html.replace(/<\/li>\n<li/g, '</li><li');
+            html = html.replace(/(<li.*<\/li>)/gs, '<ul class="list-none pl-0 mb-4">$1</ul>');
+
+            // Ordered lists
+            html = html.replace(/^\d+\. (.*$)/gim, '<li class="relative pl-8 mb-2 text-on-surface-variant before:content-[counter(my-counter)\'.\'] before:absolute before:left-2 before:text-primary before:font-bold">$1</li>');
+            html = html.replace(/<\/li>\n<li/g, '</li><li');
+            html = html.replace(/(<li.*<\/li>)/gs, '<ol class="list-none pl-0 mb-4" style="counter-reset: my-counter;">$1</ol>');
+            
+            // Bold
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong class="text-on-surface font-semibold">$1</strong>');
+            
+            // Italic
+            html = html.replace(/\*(.*?)\*/g, '<em class="text-on-surface-variant italic">$1</em>');
+            
+            // Paragraphs
+            html = html.replace(/^\s*([^\s<].*)\s*$/gim, '<p class="mb-4 leading-relaxed text-on-surface-variant">$1</p>');
+            
+            return html;
+        }
+
+        // Peek database chunks
+        async function peekDatabaseChunks() {
+            const out = document.getElementById('chunks-peek-output');
+            if(selectedFocusFile === 'Auto') {
+                alert("Please select a focused file from the left sidebar first.");
+                return;
+            }
+            
+            out.classList.remove('hidden');
+            out.innerText = "Querying table index...";
+            
+            try {
+                const res = await fetch(`${API_URL}/chunks/${encodeURIComponent(selectedFocusFile)}?vault=${encodeURIComponent(activeVault)}`);
+                if(!res.ok) throw new Error();
+                const data = await res.json();
+                
+                let text = `File: ${data.filename}\nTotal chunks: ${data.total_chunks}\n\n`;
+                data.preview.forEach(c => {
+                    text += `[Index ${c.index}]\n${c.text.substring(0, 200)}...\n\n`;
+                });
+                out.innerText = text;
+            } catch(e) {
+                out.innerText = "Peek query failed.";
+            }
+        }
+
+        // Reset session
+        async function resetSession() {
+            if(!confirm("Are you sure you want to clear session memory, vault files, and indexing database?")) return;
+            try {
+                const res = await fetch(`${API_URL}/reset`, { method: 'POST' });
+                if(res.ok) {
+                    messages = [];
+                    processedFiles.clear();
+                    selectedFocusFile = 'Auto';
+                    document.getElementById('messages-container').innerHTML = `
+                        <div id="starter-questions-container" class="flex flex-col gap-sm justify-center items-center h-full max-w-lg mx-auto">
+                            <div class="text-center mb-md">
+                                <span class="material-symbols-outlined text-[48px] text-primary/60">chat_bubble</span>
+                                <h3 class="font-headline-md text-on-surface font-semibold text-lg mt-xs">Ask anything about your documents</h3>
+                                <p class="text-on-surface-variant text-xs mt-1">Upload files to get recommended starter prompts, or write your query below.</p>
+                            </div>
+                            <div id="starter-questions-list" class="w-full flex flex-col gap-sm"></div>
+                        </div>
+                    `;
+                    document.getElementById('eda-bento-grid').innerHTML = '';
+                    document.getElementById('eda-table-container').innerHTML = '<div class="text-center text-xs text-on-surface-variant py-md">No analytical summaries loaded. Select a spreadsheet from Context Ingestion.</div>';
+                    document.getElementById('summary-document-body').innerHTML = '<p class="text-center text-xs py-xl text-on-surface-variant/50">Click "Compile Report" to synthesize vault file contexts.</p>';
+                    refreshFiles();
+                    checkAPIStatus();
+                }
+            } catch(e) {
+                alert("Reset session failed.");
+            }
+        }
+    </script>
+</body>
+</html>
