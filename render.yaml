@@ -9,9 +9,17 @@ services:
         sync: false
       - key: SUPABASE_KEY
         sync: false
-      - key: NVIDIA_API_KEY
-        sync: false
       - key: GROQ_API_KEY
+        sync: false
+      - key: NVIDIA_STT_KEY_MULTILINGUAL
+        sync: false
+      - key: NVIDIA_VISION_KEY
+        sync: false
+      - key: NVIDIA_TTS_KEY
+        sync: false
+      - key: NVIDIA_EMBED_KEY
+        sync: false
+      - key: NVIDIA_EMBEDCODE_KEY
         sync: false
       - key: PORT
         value: "8000"
