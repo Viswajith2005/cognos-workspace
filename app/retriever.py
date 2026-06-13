@@ -2,7 +2,7 @@ import logging
 import uuid
 from typing import List, Dict, Any
 from rank_bm25 import BM25Okapi
-from sentence_transformers import CrossEncoder
+
 from .vectorstore import get_vectorstore
 from .embeddings import embed_query
 
@@ -15,7 +15,8 @@ class HybridRetriever:
         self.doc_map = {} # id -> content
         self.doc_ids = []
         self._initialize_bm25()
-        self.reranker = CrossEncoder('cross-encoder/ms-marco-MiniLM-L-6-v2')
+        # Removed local CrossEncoder to save memory on free tier deployments
+        self.reranker = None
         
     def _initialize_bm25(self):
         """
@@ -120,26 +121,8 @@ class HybridRetriever:
         if not candidates:
             return []
 
-        # 4. Cross-Encoder Reranking
-        pairs = [[query, c["text"]] for c in candidates]
-        scores = self.reranker.predict(pairs)
-        
-        # Zip and Sort
-        scored_candidates = []
-        for i, score in enumerate(scores):
-            # Strict Filter: MS-Marco logits > -5 is usually relevant enough to not be garbage. 
-            # > 0 is "Likely Relevant".
-            # User wants "Strict". Let's use > -10.0 to be safe but exclude pure noise.
-            if score > -10.0: 
-                scored_candidates.append({
-                    "candidate": candidates[i],
-                    "score": score
-                })
-            
-        scored_candidates.sort(key=lambda x: x["score"], reverse=True)
-        
-        # Select Top K
-        final_results = [item["candidate"] for item in scored_candidates[:top_k]]
+        # 4. Return Top K directly from RRF (No local CrossEncoder reranking to save memory)
+        final_results = candidates[:top_k]
             
         # Refactor result to match what Researcher expects (List[Chunk])
         from .ingest import Chunk
