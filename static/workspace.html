@@ -364,6 +364,20 @@ aside { position: sticky; top: 72px; height: calc(100vh - 72px); overflow-y: aut
                 </div>
             </div>
 
+            <!-- Chat History Panel -->
+            <div class="glass-panel p-md flex flex-col gap-sm flex-shrink-0" id="history-panel">
+                <div class="flex items-center justify-between border-b border-outline-variant pb-xs cursor-pointer select-none" onclick="toggleHistoryPanel()">
+                    <div class="flex items-center gap-sm">
+                        <span class="material-symbols-outlined text-[16px] text-on-surface-variant">history</span>
+                        <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-[11px] font-bold">Chat History</span>
+                    </div>
+                    <span id="history-chevron" class="material-symbols-outlined text-[16px] text-on-surface-variant transition-transform duration-200">expand_more</span>
+                </div>
+                <div id="history-list-container" class="flex flex-col gap-xs overflow-y-auto max-h-48 pr-xs">
+                    <div class="text-center text-on-surface-variant/40 text-[10px] py-sm">No history yet.</div>
+                </div>
+            </div>
+
             <!-- Profile Card -->
             <div onclick="openProfileModal()" class="glass-panel p-sm flex items-center gap-sm cursor-pointer hover:border-primary transition-all duration-200 mt-auto flex-shrink-0 group">
                 <div class="w-10 h-10 rounded-full bg-primary-container/20 flex items-center justify-center border border-primary/30 group-hover:bg-primary/20 transition-colors">
@@ -745,10 +759,12 @@ aside { position: sticky; top: 72px; height: calc(100vh - 72px); overflow-y: aut
         let isRecording = false;
         let messages = [];
         let activeVault = 'default';
+        let historyPanelOpen = true;
 
         // Load profile on start
         window.addEventListener('DOMContentLoaded', () => {
             loadProfileUI();
+            loadHistoryList();
         });
 
         function loadProfileUI() {
@@ -977,14 +993,14 @@ aside { position: sticky; top: 72px; height: calc(100vh - 72px); overflow-y: aut
             refreshVaults().then(() => {
                 refreshFiles();
             });
-            
+
             // Auto resize text prompt textareas
             const tx = document.getElementById('prompt-input');
             tx.addEventListener('input', () => {
                 tx.style.height = 'auto';
                 tx.style.height = tx.scrollHeight + 'px';
             });
-            
+
             // Drop zone configurations
             const dz = document.getElementById('drop-zone');
             ['dragenter', 'dragover'].forEach(name => {
@@ -1635,14 +1651,183 @@ aside { position: sticky; top: 72px; height: calc(100vh - 72px); overflow-y: aut
                 // Final save to array history
                 messages.push({ role: 'user', content: prompt });
                 messages.push({ role: 'assistant', content: fullAnswer });
-                
+
+                // Auto-save chat history to Supabase
+                saveHistory();
+
                 // Post synthesising check if voice mode active or speaker enabled
                 addSpeakerButton(assistantIndex, fullAnswer);
-                
+
             } catch(e) {
                 bubble.innerHTML = `<span class="text-error font-semibold">Connection failed: ${e.message}</span>`;
                 updatePipelineStatus('error', 0);
             }
+        }
+
+        // ─── Chat History Functions ───────────────────────────────────────────────
+
+        function toggleHistoryPanel() {
+            historyPanelOpen = !historyPanelOpen;
+            const container = document.getElementById('history-list-container');
+            const chevron = document.getElementById('history-chevron');
+            if (historyPanelOpen) {
+                container.style.display = 'flex';
+                chevron.style.transform = 'rotate(0deg)';
+            } else {
+                container.style.display = 'none';
+                chevron.style.transform = 'rotate(-90deg)';
+            }
+        }
+
+        function getSessionUserId() {
+            const sessionData = localStorage.getItem('cognos_session');
+            if (!sessionData) return null;
+            try {
+                return JSON.parse(sessionData).user?.id || null;
+            } catch(e) { return null; }
+        }
+
+        async function loadHistoryList() {
+            const userId = getSessionUserId();
+            if (!userId) return;
+
+            const container = document.getElementById('history-list-container');
+            container.innerHTML = `<div class="text-center text-on-surface-variant/40 text-[10px] py-sm animate-pulse">Loading...</div>`;
+
+            try {
+                const res = await fetch(`${API_URL}/history?user_id=${encodeURIComponent(userId)}`);
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+
+                container.innerHTML = '';
+                if (!data.sessions || data.sessions.length === 0) {
+                    container.innerHTML = `<div class="text-center text-on-surface-variant/40 text-[10px] py-sm">No history yet.</div>`;
+                    return;
+                }
+
+                data.sessions.forEach(s => {
+                    const card = document.createElement('div');
+                    const relTime = getRelativeTime(s.created_at);
+                    const vaultBadge = s.vault && s.vault !== 'default'
+                        ? `<span class="text-[8px] bg-secondary/10 border border-secondary/20 text-secondary px-1.5 py-0.5 rounded-full font-bold truncate max-w-[60px]">${s.vault}</span>`
+                        : '';
+
+                    card.className = 'flex items-center gap-xs p-xs rounded-lg bg-surface-container/50 border border-outline-variant/20 hover:border-primary/30 hover:bg-surface-container transition-all duration-150 group cursor-pointer';
+                    card.innerHTML = `
+                        <div class="flex-1 min-w-0 text-left" onclick="loadHistorySession('${s.session_id}', '${s.vault || 'default'}')">
+                            <div class="font-label-sm text-[10px] text-on-surface font-semibold truncate">${escapeHtml(s.title || 'Untitled Session')}</div>
+                            <div class="flex items-center gap-xs mt-0.5">
+                                <span class="text-[9px] text-on-surface-variant/60">${relTime}</span>
+                                ${vaultBadge}
+                            </div>
+                        </div>
+                        <button onclick="deleteHistorySession('${s.session_id}')" class="opacity-0 group-hover:opacity-100 text-on-surface-variant hover:text-error transition-all p-0.5 rounded flex-shrink-0" title="Delete session">
+                            <span class="material-symbols-outlined text-[14px]">delete</span>
+                        </button>
+                    `;
+                    container.appendChild(card);
+                });
+            } catch(e) {
+                container.innerHTML = `<div class="text-center text-error text-[10px] py-sm">Failed to load history.</div>`;
+            }
+        }
+
+        async function saveHistory() {
+            const userId = getSessionUserId();
+            if (!userId || messages.length === 0) return;
+
+            // Title = first user message, truncated to 60 chars
+            const firstUserMsg = messages.find(m => m.role === 'user');
+            const title = firstUserMsg ? firstUserMsg.content.slice(0, 60) : 'Session';
+
+            try {
+                await fetch(`${API_URL}/history/save`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        session_id: sessionId,
+                        title: title,
+                        messages: messages,
+                        vault: activeVault
+                    })
+                });
+                // Refresh the sidebar list silently
+                loadHistoryList();
+            } catch(e) {
+                console.warn('History save failed (non-fatal):', e);
+            }
+        }
+
+        async function loadHistorySession(histSessionId, vault) {
+            const userId = getSessionUserId();
+            if (!userId) return;
+
+            try {
+                const res = await fetch(`${API_URL}/history/${encodeURIComponent(histSessionId)}?user_id=${encodeURIComponent(userId)}`);
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+
+                // Switch to chat tab and clear current view
+                switchTab('chat');
+                messages = [];
+                const container = document.getElementById('messages-container');
+                container.innerHTML = '';
+
+                // Switch vault if needed
+                if (vault && vault !== activeVault) {
+                    const select = document.getElementById('active-vault-select');
+                    if (select) {
+                        select.value = vault;
+                        await switchActiveVault();
+                    }
+                }
+
+                // Replay messages
+                (data.messages || []).forEach(msg => {
+                    appendMessage(msg.role === 'user' ? 'user' : 'assistant', msg.content);
+                    messages.push(msg);
+                });
+
+                scrollMessagesToBottom();
+            } catch(e) {
+                alert('Failed to load session.');
+            }
+        }
+
+        async function deleteHistorySession(histSessionId) {
+            const userId = getSessionUserId();
+            if (!userId) return;
+            if (!confirm('Delete this chat session from history?')) return;
+
+            try {
+                await fetch(`${API_URL}/history/${encodeURIComponent(histSessionId)}?user_id=${encodeURIComponent(userId)}`, {
+                    method: 'DELETE'
+                });
+                loadHistoryList();
+            } catch(e) {
+                alert('Failed to delete session.');
+            }
+        }
+
+        function getRelativeTime(isoString) {
+            if (!isoString) return '';
+            const now = new Date();
+            const date = new Date(isoString);
+            const diffMs = now - date;
+            const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+            if (diffDays === 0) return 'Today';
+            if (diffDays === 1) return 'Yesterday';
+            if (diffDays < 7) return `${diffDays} days ago`;
+            return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
         }
 
         // Timeline log processing

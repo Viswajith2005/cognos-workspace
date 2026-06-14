@@ -436,43 +436,56 @@ async def delete_vault(vault_name: str):
 
 @app.post("/vault/sync/{vault_name}")
 async def sync_vault(vault_name: str):
-    """Syncs files from Supabase Storage to local directory if missing, and ensures they are embedded."""
+    """
+    Syncs ALL files from Supabase Storage for the given vault:
+    - Downloads missing files to local disk
+    - Always re-ingests files that are not yet indexed in ChromaDB
+    This ensures the vector store is repopulated after Render restarts.
+    """
     upload_dir = os.environ.get("UPLOAD_DIR", "./data/uploads")
     vault_dir = os.path.join(upload_dir, vault_name)
     os.makedirs(vault_dir, exist_ok=True)
-    
+
     try:
         supabase = get_supabase()
         res = supabase.storage.from_("vaults").list(vault_name)
         cloud_files = [item['name'] for item in res if item.get('id') is not None]
     except Exception as e:
         logger.warning(f"Failed to list vault {vault_name} from Supabase: {e}")
-        # Not fatal, just return ok
         return {"status": "success", "synced_files": 0, "message": "Could not check cloud"}
-        
+
     vs = get_vectorstore()
     synced_count = 0
-    
+
     for filename in cloud_files:
+        source_key = f"{vault_name}/{filename}"
         file_path = os.path.join(vault_dir, filename)
+
+        # Step 1: Download from Supabase if not on local disk
         if not os.path.exists(file_path):
-            # Download from Supabase
             try:
-                data = supabase.storage.from_("vaults").download(f"{vault_name}/{filename}")
+                data = supabase.storage.from_("vaults").download(source_key)
                 with open(file_path, "wb") as f:
                     f.write(data)
-                
-                # Ingest
-                chunks = ingest_file(file_path, f"{vault_name}/{filename}")
+                logger.info(f"Cloud Sync: Downloaded {filename} for vault '{vault_name}'")
+            except Exception as e:
+                logger.error(f"Failed to download {filename}: {e}")
+                continue  # Skip this file entirely
+
+        # Step 2: Re-ingest into ChromaDB if not already indexed
+        # (ChromaDB is ephemeral on Render — wipes on every restart)
+        if not vs.has_chunks_for_source(source_key):
+            try:
+                chunks = ingest_file(file_path, source_key)
                 if chunks:
                     texts = [c.text for c in chunks]
-                    embeddings = embed_texts(texts, filenames=[f"{vault_name}/{filename}"])
+                    embeddings = embed_texts(texts, filenames=[source_key])
                     vs.add_chunks(chunks, embeddings)
-                synced_count += 1
-                logger.info(f"Cloud Sync: Downloaded and embedded {filename}")
+                    synced_count += 1
+                    logger.info(f"Cloud Sync: Re-indexed {filename} into ChromaDB")
             except Exception as e:
-                logger.error(f"Failed to sync {filename}: {e}")
-                
+                logger.error(f"Failed to re-ingest {filename}: {e}")
+
     return {"status": "success", "synced_files": synced_count}
 
 # ─────────────────────────────────────────────────────────────────
@@ -713,6 +726,137 @@ async def update_profile(request: ProfileUpdateRequest):
     except Exception as e:
         logger.error(f"Profile update error: {e}")
         raise HTTPException(status_code=400, detail=str(e))
+
+# ─────────────────────────────────────────────────────────────────
+# Chat History Endpoints (Supabase-backed, 10-day TTL)
+# ─────────────────────────────────────────────────────────────────
+
+class SaveHistoryRequest(BaseModel):
+    user_id: str
+    session_id: str
+    title: str
+    messages: List[dict]
+    vault: str = "default"
+
+
+@app.post("/history/save")
+async def save_history(request: SaveHistoryRequest):
+    """
+    Upsert a chat session for the given user.
+    Creates a new row if the session_id doesn't exist yet,
+    or updates messages/title on an existing row.
+    Also purges expired rows for this user.
+    """
+    supabase = get_supabase()
+    try:
+        from datetime import datetime, timezone, timedelta
+        expires_at = (datetime.now(timezone.utc) + timedelta(days=10)).isoformat()
+
+        # Upsert by (user_id, session_id)
+        existing = supabase.table("chat_history") \
+            .select("id") \
+            .eq("user_id", request.user_id) \
+            .eq("session_id", request.session_id) \
+            .execute()
+
+        if existing.data:
+            # Update existing
+            supabase.table("chat_history") \
+                .update({
+                    "messages": request.messages,
+                    "title": request.title,
+                    "expires_at": expires_at
+                }) \
+                .eq("user_id", request.user_id) \
+                .eq("session_id", request.session_id) \
+                .execute()
+        else:
+            # Insert new
+            supabase.table("chat_history") \
+                .insert({
+                    "user_id": request.user_id,
+                    "session_id": request.session_id,
+                    "title": request.title,
+                    "messages": request.messages,
+                    "vault": request.vault,
+                    "expires_at": expires_at
+                }) \
+                .execute()
+
+        # Prune expired rows for this user
+        now_iso = datetime.now(timezone.utc).isoformat()
+        supabase.table("chat_history") \
+            .delete() \
+            .eq("user_id", request.user_id) \
+            .lt("expires_at", now_iso) \
+            .execute()
+
+        return {"status": "success"}
+    except Exception as e:
+        logger.error(f"History save failed: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/history")
+async def list_history(user_id: str):
+    """
+    List all non-expired chat sessions for a user, newest first.
+    """
+    supabase = get_supabase()
+    try:
+        from datetime import datetime, timezone
+        now_iso = datetime.now(timezone.utc).isoformat()
+        res = supabase.table("chat_history") \
+            .select("id, session_id, title, vault, created_at, expires_at") \
+            .eq("user_id", user_id) \
+            .gt("expires_at", now_iso) \
+            .order("created_at", desc=True) \
+            .execute()
+        return {"sessions": res.data or []}
+    except Exception as e:
+        logger.error(f"History list failed: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/history/{session_id}")
+async def load_history(session_id: str, user_id: str):
+    """
+    Load the full messages array for a specific session.
+    """
+    supabase = get_supabase()
+    try:
+        res = supabase.table("chat_history") \
+            .select("messages, title, vault") \
+            .eq("user_id", user_id) \
+            .eq("session_id", session_id) \
+            .execute()
+        if not res.data:
+            raise HTTPException(status_code=404, detail="Session not found")
+        return res.data[0]
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"History load failed: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.delete("/history/{session_id}")
+async def delete_history(session_id: str, user_id: str):
+    """
+    Hard-delete a specific chat session for a user.
+    """
+    supabase = get_supabase()
+    try:
+        supabase.table("chat_history") \
+            .delete() \
+            .eq("user_id", user_id) \
+            .eq("session_id", session_id) \
+            .execute()
+        return {"status": "success"}
+    except Exception as e:
+        logger.error(f"History delete failed: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 
 if __name__ == "__main__":
     import uvicorn
