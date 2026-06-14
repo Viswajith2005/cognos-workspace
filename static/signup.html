@@ -3,140 +3,551 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cognos Workspace - Deploy</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sora: ["Sora", "sans-serif"] },
-                    colors: {
-                        background: "hsl(0 0% 8%)",
-                        foreground: "hsl(0 0% 96%)",
-                        primary: "hsl(119 99% 46%)",
-                        "primary-foreground": "hsl(0 0% 4%)",
-                        muted: "hsl(0 0% 16%)",
-                        "muted-foreground": "hsl(0 0% 60%)",
-                        border: "hsl(0 0% 20%)"
-                    },
-                    keyframes: {
-                        "fade-up": {
-                            "0%": { opacity: "0", transform: "translateY(20px)", filter: "blur(4px)" },
-                            "100%": { opacity: "1", transform: "translateY(0)", filter: "blur(0)" }
-                        }
-                    },
-                    animation: {
-                        "fade-up": "fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards"
-                    }
-                }
-            }
-        }
-    </script>
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <script type="module" src="https://unpkg.com/@splinetool/viewer@1.0.94/build/spline-viewer.js"></script>
+    <title>Cognos AI — Create Account</title>
+    <meta name="description" content="Create your Cognos AI enterprise agentic RAG workspace account.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Sora', sans-serif; background-color: #141414; color: #f5f5f5; margin: 0; overflow: hidden; }
-        .glass-panel { background: rgba(20, 20, 20, 0.7); backdrop-filter: blur(12px); border: 1px solid #333; }
-        input { background: #1a1a1a; border: 1px solid #333; color: white; outline: none; transition: border-color 0.2s; }
-        input:focus { border-color: hsl(119 99% 46%); }
-        .spline-container { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: auto; }
-        .overlay { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); z-index: 1; pointer-events: none; }
-        .content { position: relative; z-index: 10; height: 100vh; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #4A0E8F;
+        }
+
+        .bg-scene {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .deco {
+            position: fixed;
+            border-radius: 50%;
+            border: 5px solid rgba(180, 100, 220, 0.4);
+            pointer-events: none;
+            z-index: 5;
+        }
+        .deco-tl { width: 80px; height: 80px; top: -22px; left: -22px; }
+        .deco-br { width: 90px; height: 90px; bottom: 55px; right: -26px; }
+        .deco-bl { width: 68px; height: 68px; bottom: 110px; left: 230px; }
+
+        .deco-brand {
+            position: fixed;
+            top: 18px;
+            right: 60px;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .deco-brand-dot {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: rgba(124,58,237,0.2);
+            border: 1.5px solid rgba(168,85,247,0.5);
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 14px rgba(124,58,237,0.35);
+        }
+        .deco-brand-dot svg { width: 18px; height: 18px; }
+        .deco-brand-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: rgba(255,255,255,0.85);
+            letter-spacing: 0.04em;
+        }
+
+        .page {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 6vw;
+        }
+
+        .left-text {
+            flex: 1;
+            max-width: 360px;
+            padding-right: 2vw;
+        }
+        .cognos-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(124,58,237,0.2);
+            border: 1px solid rgba(168,85,247,0.3);
+            border-radius: 30px;
+            padding: 5px 14px 5px 8px;
+            margin-bottom: 20px;
+        }
+        .cognos-tag-dot {
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            background: rgba(124,58,237,0.35);
+            border: 1px solid rgba(168,85,247,0.5);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .cognos-tag-dot svg { width: 10px; height: 10px; }
+        .cognos-tag-text {
+            font-size: 11px;
+            font-weight: 700;
+            color: rgba(255,255,255,0.8);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .welcome-heading {
+            font-size: clamp(40px, 6vw, 68px);
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: -1.5px;
+            line-height: 1.05;
+            margin-bottom: 14px;
+            text-shadow: 0 4px 30px rgba(0,0,0,0.35);
+        }
+        .welcome-heading span {
+            background: linear-gradient(135deg, #C084FC, #A855F7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .welcome-sub {
+            font-size: clamp(13px, 1.6vw, 15px);
+            color: rgba(255,255,255,0.65);
+            letter-spacing: 0.08em;
+            font-weight: 400;
+            line-height: 1.6;
+        }
+
+        /* ── CARD ── */
+        .card {
+            width: 370px;
+            min-width: 310px;
+            background: rgba(60, 15, 110, 0.70);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border-radius: 20px;
+            padding: 38px 34px 30px;
+            box-shadow:
+                0 0 0 1px rgba(180,120,255,0.15) inset,
+                0 28px 70px rgba(0,0,0,0.5),
+                0 0 50px rgba(124,58,237,0.1);
+            margin-right: 2vw;
+            animation: slideUp 0.7s cubic-bezier(0.16,1,0.3,1) forwards;
+            opacity: 0;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(28px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(14px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .left-text { animation: fadeIn 0.8s 0.1s cubic-bezier(0.16,1,0.3,1) both; }
+
+        /* Floating particles */
+        .particles { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(168,85,247,0.25);
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+            10%  { opacity: 1; }
+            90%  { opacity: 0.6; }
+            100% { transform: translateY(-20px) scale(1); opacity: 0; }
+        }
+
+        /* Shimmer button */
+        .btn-primary { position: relative; overflow: hidden; }
+        .btn-primary::after {
+            content: '';
+            position: absolute; top: 0; left: -100%;
+            width: 60%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.6s ease;
+        }
+        .btn-primary:hover::after { left: 140%; }
+
+        .card-header {
+            margin-bottom: 26px;
+            text-align: center;
+        }
+        .card-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -0.02em;
+            margin-bottom: 5px;
+        }
+        .card-sub {
+            font-size: 12.5px;
+            color: rgba(255,255,255,0.45);
+            font-weight: 400;
+        }
+
+        .card-divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, rgba(180,100,255,0.25), transparent);
+            margin: 0 0 22px;
+        }
+
+        .field-label {
+            font-size: 11px;
+            color: rgba(255,255,255,0.7);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            margin-bottom: 7px;
+            margin-top: 16px;
+            display: block;
+        }
+        .field-label:first-of-type { margin-top: 0; }
+
+        .field-input {
+            width: 100%;
+            background: rgba(180, 130, 220, 0.22);
+            border: 1px solid rgba(180,100,255,0.2);
+            border-radius: 30px;
+            padding: 12px 20px;
+            color: #fff;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+        .field-input::placeholder { color: rgba(255,255,255,0.4); }
+        .field-input:focus {
+            background: rgba(180, 130, 220, 0.35);
+            border-color: rgba(168,85,247,0.5);
+            box-shadow: 0 0 0 3px rgba(124,58,237,0.15);
+        }
+
+        /* ── MESSAGES ── */
+        .error-msg {
+            display: none;
+            color: #F87171;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+            margin: 14px 0 0;
+            padding: 8px 12px;
+            background: rgba(248,113,113,0.08);
+            border: 1px solid rgba(248,113,113,0.2);
+            border-radius: 10px;
+        }
+        .error-msg.show { display: block; }
+
+        .success-msg {
+            display: none;
+            color: #C4B5FD;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+            margin: 14px 0 0;
+            padding: 8px 12px;
+            background: rgba(168,85,247,0.1);
+            border: 1px solid rgba(168,85,247,0.28);
+            border-radius: 10px;
+        }
+        .success-msg.show { display: block; }
+
+        /* ── BUTTON ── */
+        .sign-in-btn {
+            width: 100%;
+            background: linear-gradient(90deg, #9333EA, #7B2FD6);
+            border: none;
+            border-radius: 30px;
+            padding: 13.5px;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            box-shadow: 0 6px 24px rgba(139,68,232,0.5);
+            transition: opacity 0.15s, transform 0.12s, box-shadow 0.15s;
+            margin-top: 22px;
+        }
+        .sign-in-btn:hover:not(:disabled) {
+            opacity: 0.92;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 28px rgba(139,68,232,0.65);
+        }
+        .sign-in-btn:active:not(:disabled) { transform: scale(0.98); }
+        .sign-in-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+        .card-footer {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .card-footer p {
+            font-size: 12.5px;
+            color: rgba(255,255,255,0.5);
+        }
+        .card-footer a {
+            color: #fff;
+            font-weight: 700;
+            text-decoration: none;
+            transition: opacity 0.15s;
+        }
+        .card-footer a:hover { opacity: 0.8; text-decoration: underline; }
+
+        /* Terms hint */
+        .terms-hint {
+            font-size: 11px;
+            color: rgba(255,255,255,0.35);
+            text-align: center;
+            margin-top: 12px;
+            line-height: 1.5;
+        }
+        .terms-hint a {
+            color: rgba(200,160,255,0.7);
+            text-decoration: none;
+        }
+        .terms-hint a:hover { color: rgba(200,160,255,1); }
     </style>
 </head>
 <body>
-    <div class="spline-container">
-        <spline-viewer url="https://prod.spline.design/Slk6b8kz3LRlKiyk/scene.splinecode"></spline-viewer>
-    </div>
-    <div class="overlay"></div>
-    
-    <div class="content">
-        <div class="glass-panel p-10 rounded-xl shadow-2xl w-full max-w-md mx-4 animate-fade-up" style="animation-delay: 0.2s">
-            <h1 class="text-4xl font-bold mb-2 uppercase tracking-tight text-center">Create<span class="text-primary"> Account</span></h1>
-            <p class="text-muted-foreground text-sm mb-8 text-center">Initialize your enterprise environment</p>
-            
-            <form id="signup-form" class="space-y-5">
-                <div class="animate-fade-up" style="animation-delay: 0.4s">
-                    <label class="block text-xs uppercase text-muted-foreground mb-1 font-semibold">Work Email</label>
-                    <input type="email" id="email" required class="w-full px-4 py-3 rounded-md text-sm" placeholder="name@company.com">
-                </div>
-                
-                <div class="animate-fade-up" style="animation-delay: 0.5s">
-                    <label class="block text-xs uppercase text-muted-foreground mb-1 font-semibold">Master Password</label>
-                    <input type="password" id="password" required class="w-full px-4 py-3 rounded-md text-sm" placeholder="Create a secure password">
-                </div>
-                
-                <div id="error-msg" class="text-red-500 text-xs hidden text-center font-semibold"></div>
-                <div id="success-msg" class="text-primary text-xs hidden text-center font-semibold">Workspace created! Redirecting...</div>
 
-                <div class="animate-fade-up pt-2" style="animation-delay: 0.6s">
-                    <button type="submit" class="w-full bg-white text-black font-bold uppercase tracking-wide py-3.5 rounded-sm hover:brightness-90 transition-all active:scale-[0.98]">
-                        Create Account
-                    </button>
-                </div>
-            </form>
-            
-            <p class="text-center text-xs text-muted-foreground mt-6 animate-fade-up" style="animation-delay: 0.7s">
-                Already have an account? <a href="/" class="text-white hover:underline">Log In</a>
-            </p>
+<!-- FULL SVG BACKGROUND SCENE -->
+<svg class="bg-scene" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3B0764"/>
+      <stop offset="35%" stop-color="#5B1499"/>
+      <stop offset="70%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#A21CAF"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7C2D12"/>
+      <stop offset="50%" stop-color="#92400E"/>
+      <stop offset="100%" stop-color="#5C2308"/>
+    </linearGradient>
+    <radialGradient id="cloudGlow1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FBBF24" stop-opacity="0.3"/>
+      <stop offset="40%" stop-color="#EC4899" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#7C3AED" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cloudGlow2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F472B6" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#C084FC" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#7C3AED" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cloudGlow3" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FBBF24" stop-opacity="0.25"/>
+      <stop offset="60%" stop-color="#F59E0B" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#9333EA" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mesa1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6B1D0A"/>
+      <stop offset="100%" stop-color="#5C1508"/>
+    </linearGradient>
+    <linearGradient id="mesa2" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0%" stop-color="#78340E"/>
+      <stop offset="100%" stop-color="#62280A"/>
+    </linearGradient>
+    <linearGradient id="treeShadow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E0638"/>
+      <stop offset="100%" stop-color="#0F0220"/>
+    </linearGradient>
+    <linearGradient id="haze" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#A21CAF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#7C3AED" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  <ellipse cx="780" cy="290" rx="280" ry="220" fill="url(#cloudGlow1)"/>
+  <ellipse cx="800" cy="260" rx="200" ry="170" fill="url(#cloudGlow2)"/>
+  <ellipse cx="640" cy="200" rx="320" ry="180" fill="url(#cloudGlow3)"/>
+  <path d="M650 420 Q680 280 720 200 Q760 120 800 140 Q850 160 860 240 Q870 320 840 380 Q820 430 780 450 Q730 470 680 460 Z" fill="rgba(240,160,200,0.22)"/>
+  <path d="M700 420 Q720 300 750 220 Q775 150 810 160 Q845 175 850 260 Q855 340 825 390 Q800 430 760 445 Q720 458 700 440 Z" fill="rgba(250,180,220,0.18)"/>
+  <path d="M200 350 Q240 300 270 320 Q300 340 280 380 Q260 420 220 410 Q190 400 200 370 Z" fill="rgba(220,150,240,0.18)"/>
+  <path d="M180 320 Q230 260 290 280 Q340 300 330 360 Q315 410 270 420 Q230 435 200 410 Q170 385 180 350 Z" fill="rgba(200,120,230,0.13)"/>
+  <path d="M480 380 Q510 340 530 300 Q550 260 540 230 Q535 210 520 220 Q490 240 480 280 Q470 320 475 360 Z" fill="rgba(255,200,230,0.15)"/>
+  <path d="M430 440 Q460 390 490 340 Q510 300 500 265 Q510 240 530 255 Q550 275 540 320 Q530 365 510 405 Q490 445 465 460 Q440 472 428 455 Z" fill="rgba(240,170,215,0.1)"/>
+  <path d="M0 480 Q100 420 200 440 Q300 455 380 430 Q450 410 520 430 Q600 450 650 440 Q700 428 750 445 Q820 465 900 445 Q970 428 1040 450 Q1120 470 1200 445 Q1240 435 1280 440 L1280 540 Q1100 520 900 525 Q700 530 500 520 Q300 510 0 525 Z" fill="rgba(80,20,130,0.55)"/>
+  <rect x="0" y="540" width="1280" height="180" fill="url(#ground)"/>
+  <ellipse cx="300" cy="570" rx="250" ry="28" fill="rgba(120,48,32,0.4)"/>
+  <path d="M300 540 Q305 460 312 400 Q316 370 321 360 Q326 370 329 400 Q333 440 335 540 Z" fill="url(#mesa1)"/>
+  <path d="M272 540 Q277 470 286 430 Q295 400 305 390 Q320 395 334 415 Q346 435 350 470 Q354 505 356 540 Z" fill="url(#mesa2)"/>
+  <path d="M345 540 Q349 490 353 460 Q356 440 360 432 Q364 440 367 460 Q370 490 373 540 Z" fill="rgba(80,24,8,0.9)"/>
+  <path d="M820 540 Q825 495 832 465 Q837 447 844 440 Q850 447 855 465 Q861 490 865 540 Z" fill="rgba(70,22,8,0.65)"/>
+  <rect x="1135" y="430" width="12" height="120" fill="url(#treeShadow)" rx="3"/>
+  <ellipse cx="1141" cy="408" rx="34" ry="54" fill="rgba(20,4,42,0.88)"/>
+  <ellipse cx="1130" cy="432" rx="24" ry="38" fill="rgba(16,3,36,0.82)"/>
+  <rect x="1190" y="450" width="10" height="100" fill="url(#treeShadow)" rx="2"/>
+  <ellipse cx="1195" cy="428" rx="27" ry="44" fill="rgba(18,4,40,0.82)"/>
+  <rect x="150" y="490" width="8" height="65" fill="rgba(18,3,38,0.7)" rx="2"/>
+  <ellipse cx="154" cy="476" rx="19" ry="28" fill="rgba(18,3,38,0.65)"/>
+  <rect x="0" y="480" width="1280" height="120" fill="url(#haze)"/>
+  <rect x="0" y="670" width="1280" height="50" fill="rgba(30,5,16,0.5)"/>
+</svg>
+
+<!-- FLOATING PARTICLES -->
+<div class="particles" id="particles-container"></div>
+
+<!-- DECORATIVE CIRCLES -->
+<div class="deco deco-tl"></div>
+<div class="deco deco-br"></div>
+<div class="deco deco-bl"></div>
+
+<!-- BRAND TOP RIGHT -->
+<div class="deco-brand">
+    <div class="deco-brand-dot">
+        <svg viewBox="0 0 18 18" fill="none">
+            <circle cx="9" cy="9" r="7" stroke="#A855F7" stroke-width="1.2"/>
+            <circle cx="9" cy="9" r="3" fill="#7C3AED"/>
+            <circle cx="9" cy="9" r="1.2" fill="rgba(255,255,255,0.65)"/>
+        </svg>
+    </div>
+    <span class="deco-brand-label">Cognos AI</span>
+</div>
+
+<!-- PAGE CONTENT -->
+<div class="page">
+    <!-- LEFT: Welcome Copy -->
+    <div class="left-text">
+        <div class="cognos-tag">
+            <div class="cognos-tag-dot">
+                <svg viewBox="0 0 10 10" fill="none">
+                    <circle cx="5" cy="5" r="4" stroke="#A855F7" stroke-width="1"/>
+                    <circle cx="5" cy="5" r="1.5" fill="#A855F7"/>
+                </svg>
+            </div>
+            <span class="cognos-tag-text">Enterprise RAG Platform</span>
+        </div>
+        <h1 class="welcome-heading">Begin<br>Your <span>Journey</span></h1>
+        <p class="welcome-sub">Create your intelligent<br>document workspace today...</p>
+    </div>
+
+    <!-- RIGHT: Signup Card -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">Create Account</div>
+            <div class="card-sub">Initialize your enterprise workspace</div>
+        </div>
+        <div class="card-divider"></div>
+
+        <form id="signup-form">
+            <label class="field-label" for="email">Work Email</label>
+            <input class="field-input" type="email" id="email" required placeholder="name@company.com" autocomplete="email">
+
+            <label class="field-label" for="password">Password</label>
+            <input class="field-input" type="password" id="password" required placeholder="Create a secure password" autocomplete="new-password">
+
+            <label class="field-label" for="confirm-password">Confirm Password</label>
+            <input class="field-input" type="password" id="confirm-password" required placeholder="Repeat your password" autocomplete="new-password">
+
+            <div id="error-msg" class="error-msg"></div>
+            <div id="success-msg" class="success-msg">Account created! Entering workspace...</div>
+
+            <button type="submit" class="sign-in-btn" id="submit-btn">CREATE ACCOUNT</button>
+        </form>
+
+        <p class="terms-hint">By creating an account you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</p>
+
+        <div class="card-footer">
+            <p>Already have an account? <a href="/">Sign In</a></p>
         </div>
     </div>
+</div>
 
-    <script>
-        document.getElementById('signup-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const email = document.getElementById('email').value;
-            const password = document.getElementById('password').value;
-            const errorDiv = document.getElementById('error-msg');
-            const successDiv = document.getElementById('success-msg');
-            const btn = e.target.querySelector('button');
-            
-            btn.innerText = 'PROVISIONING...';
-            btn.style.opacity = '0.7';
-            btn.disabled = true;
-            errorDiv.classList.add('hidden');
-            successDiv.classList.add('hidden');
-            
-            try {
-                const res = await fetch('/auth/signup', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, password })
-                });
-                const data = await res.json();
-                
-                if(res.ok) {
-                    successDiv.classList.remove('hidden');
-                    // Save session if returned (auto-login after signup)
-                    if(data.session) {
-                        localStorage.setItem('cognos_session', JSON.stringify(data.session));
-                        successDiv.innerText = 'Account created! Entering workspace...';
-                        setTimeout(() => {
-                            window.location.href = '/workspace';
-                        }, 1200);
-                    } else {
-                        // Email confirmation required — redirect to login
-                        successDiv.innerText = 'Account created! Please check your email to confirm, then log in.';
-                        setTimeout(() => {
-                            window.location.href = '/';
-                        }, 3000);
-                    }
+<script>
+    document.getElementById('signup-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email    = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        const confirm  = document.getElementById('confirm-password').value;
+        const errorDiv   = document.getElementById('error-msg');
+        const successDiv = document.getElementById('success-msg');
+        const btn        = document.getElementById('submit-btn');
+
+        errorDiv.classList.remove('show');
+        successDiv.classList.remove('show');
+
+        // Client-side validation
+        if (password !== confirm) {
+            errorDiv.innerText = 'Passwords do not match.';
+            errorDiv.classList.add('show');
+            return;
+        }
+        if (password.length < 6) {
+            errorDiv.innerText = 'Password must be at least 6 characters.';
+            errorDiv.classList.add('show');
+            return;
+        }
+
+        btn.innerText = 'Provisioning...';
+        btn.disabled  = true;
+
+        try {
+            const res  = await fetch('/auth/signup', {
+                method:  'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body:    JSON.stringify({ email, password })
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                if (data.session) {
+                    localStorage.setItem('cognos_session', JSON.stringify(data.session));
+                    successDiv.innerText = 'Account created! Entering workspace...';
+                    successDiv.classList.add('show');
+                    setTimeout(() => { window.location.href = '/workspace'; }, 1200);
                 } else {
-                    errorDiv.innerText = data.detail || 'Signup failed';
-                    errorDiv.classList.remove('hidden');
-                    btn.innerText = 'CREATE ACCOUNT';
-                    btn.style.opacity = '1';
-                    btn.disabled = false;
+                    successDiv.innerText = 'Account created! Check your email to confirm, then log in.';
+                    successDiv.classList.add('show');
+                    setTimeout(() => { window.location.href = '/'; }, 3000);
                 }
-            } catch (err) {
-                errorDiv.innerText = 'Connection failed';
-                errorDiv.classList.remove('hidden');
+            } else {
+                errorDiv.innerText = data.detail || 'Signup failed. Please try again.';
+                errorDiv.classList.add('show');
                 btn.innerText = 'CREATE ACCOUNT';
-                btn.style.opacity = '1';
-                btn.disabled = false;
+                btn.disabled  = false;
             }
-        });
-    </script>
+        } catch (err) {
+            errorDiv.innerText = 'Connection failed. Please try again.';
+            errorDiv.classList.add('show');
+            btn.innerText = 'CREATE ACCOUNT';
+            btn.disabled  = false;
+        }
+    });
+
+    // Generate floating particles
+    (function() {
+        const container = document.getElementById('particles-container');
+        if(!container) return;
+        const sizes = [3, 4, 5, 6, 7];
+        const count = 18;
+        for(let i = 0; i < count; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const size = sizes[Math.floor(Math.random() * sizes.length)];
+            p.style.cssText = `
+                width: ${size}px; height: ${size}px;
+                left: ${Math.random() * 100}%;
+                animation-duration: ${8 + Math.random() * 14}s;
+                animation-delay: ${Math.random() * 12}s;
+                opacity: ${0.2 + Math.random() * 0.5};
+            `;
+            container.appendChild(p);
+        }
+    })();
+</script>
 </body>
 </html>
