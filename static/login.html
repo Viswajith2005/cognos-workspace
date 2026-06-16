@@ -1,570 +1,593 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cognos AI — Sign In</title>
-    <meta name="description" content="Sign in to your Cognos AI enterprise agentic RAG workspace.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <style>
-        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zyricon — Sign In</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
 
-        html, body {
-            width: 100vw;
-            height: 100vh;
-            overflow: hidden;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: #4A0E8F;
-        }
+  /* ─── DARK MODE (default) ─────────────────────────────── */
+  body {
+    width: 100vw; height: 100vh;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #000;
+    position: relative;
+    transition: background 0.35s;
+  }
 
-        /* ── FULL BACKGROUND SCENE ── */
-        .bg-scene {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-        }
+  /* ─── LIGHT MODE ─────────────────────────────────────── */
+  body.light {
+    background: #fff;
+  }
 
-        /* ── DECORATIVE CIRCLES ── */
-        .deco {
-            position: fixed;
-            border-radius: 50%;
-            border: 5px solid rgba(180, 100, 220, 0.4);
-            pointer-events: none;
-            z-index: 5;
-        }
-        .deco-tl { width: 80px; height: 80px; top: -22px; left: -22px; }
-        .deco-br { width: 90px; height: 90px; bottom: 55px; right: -26px; }
-        .deco-bl { width: 68px; height: 68px; bottom: 110px; left: 230px; }
+  /* ── Background SVG Scene ── */
+  .bg-scene {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+  }
 
-        /* Cognos icon top-right */
-        .deco-brand {
-            position: fixed;
-            top: 18px;
-            right: 60px;
-            z-index: 5;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .deco-brand-dot {
-            width: 36px; height: 36px;
-            border-radius: 50%;
-            background: rgba(124,58,237,0.2);
-            border: 1.5px solid rgba(168,85,247,0.5);
-            display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 0 14px rgba(124,58,237,0.35);
-        }
-        .deco-brand-dot svg { width: 18px; height: 18px; }
-        .deco-brand-label {
-            font-size: 13px;
-            font-weight: 700;
-            color: rgba(255,255,255,0.85);
-            letter-spacing: 0.04em;
-        }
+  /* ── Small decorative circles ── */
+  .deco {
+    position: absolute; border-radius: 50%;
+    pointer-events: none;
+    transition: border-color 0.35s;
+  }
+  /* dark defaults */
+  .deco { border: 5px solid rgba(255,255,255,0.1); }
+  body.light .deco { border-color: rgba(0,0,0,0.1); }
 
-        /* ── MAIN LAYOUT ── */
-        .page {
-            position: relative;
-            z-index: 10;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 6vw;
-        }
+  .deco-tl { width: 80px; height: 80px; top: -20px; left: -20px; }
+  .deco-br { width: 90px; height: 90px; bottom: 60px; right: -25px; }
+  .deco-bl { width: 70px; height: 70px; bottom: 100px; left: 220px; }
 
-        /* ── LEFT TEXT ── */
-        .left-text {
-            flex: 1;
-            max-width: 360px;
-            padding-right: 2vw;
-        }
-        .cognos-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            background: rgba(124,58,237,0.2);
-            border: 1px solid rgba(168,85,247,0.3);
-            border-radius: 30px;
-            padding: 5px 14px 5px 8px;
-            margin-bottom: 20px;
-        }
-        .cognos-tag-dot {
-            width: 20px; height: 20px;
-            border-radius: 50%;
-            background: rgba(124,58,237,0.35);
-            border: 1px solid rgba(168,85,247,0.5);
-            display: flex; align-items: center; justify-content: center;
-        }
-        .cognos-tag-dot svg { width: 10px; height: 10px; }
-        .cognos-tag-text {
-            font-size: 11px;
-            font-weight: 700;
-            color: rgba(255,255,255,0.8);
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-        }
-        .welcome-heading {
-            font-size: clamp(44px, 6.5vw, 72px);
-            font-weight: 900;
-            color: #fff;
-            letter-spacing: -1.5px;
-            line-height: 1.05;
-            margin-bottom: 14px;
-            text-shadow: 0 4px 30px rgba(0,0,0,0.35);
-        }
-        .welcome-heading span {
-            background: linear-gradient(135deg, #C084FC, #A855F7);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        .welcome-sub {
-            font-size: clamp(13px, 1.6vw, 15px);
-            color: rgba(255,255,255,0.65);
-            letter-spacing: 0.08em;
-            font-weight: 400;
-            line-height: 1.6;
-        }
+  /* ── Theme Toggle Button ── */
+  .theme-toggle {
+    position: absolute; top: 20px; right: 20px; z-index: 50;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: background 0.3s, border-color 0.3s, color 0.3s, box-shadow 0.3s;
+    /* dark */
+    background: rgba(20,20,20,0.85);
+    border: 1px solid #2a2a2a;
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  }
+  body.light .theme-toggle {
+    background: rgba(255,255,255,0.88);
+    border-color: #ddd;
+    color: #111;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  }
+  .theme-toggle:hover { opacity: 0.8; }
 
-        /* ── CARD ── */
-        .card {
-            width: 360px;
-            min-width: 310px;
-            background: rgba(60, 15, 110, 0.70);
-            backdrop-filter: blur(22px);
-            -webkit-backdrop-filter: blur(22px);
-            border-radius: 20px;
-            padding: 40px 34px 32px;
-            box-shadow:
-                0 0 0 1px rgba(180,120,255,0.15) inset,
-                0 28px 70px rgba(0,0,0,0.5),
-                0 0 50px rgba(124,58,237,0.1);
-            margin-right: 2vw;
-            animation: slideUp 0.7s cubic-bezier(0.16,1,0.3,1) forwards;
-            opacity: 0;
-        }
+  /* ── Page Layout ── */
+  .page {
+    position: relative; z-index: 10;
+    width: 100%; height: 100%;
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 0 6vw;
+    gap: 4vw;
+  }
 
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(28px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(14px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-        .left-text { animation: fadeIn 0.8s 0.1s cubic-bezier(0.16,1,0.3,1) both; }
+  /* ── Left Welcome Text ── */
+  .left-text { flex: 1; max-width: 380px; }
+  .welcome-heading {
+    font-size: clamp(48px, 7vw, 76px);
+    font-weight: 800;
+    letter-spacing: -1px; line-height: 1;
+    margin-bottom: 14px;
+    transition: color 0.35s, text-shadow 0.35s;
+    /* dark */
+    color: #fff;
+    text-shadow: 0 2px 30px rgba(255,255,255,0.1);
+  }
+  body.light .welcome-heading {
+    color: #111;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.06);
+  }
+  .welcome-sub {
+    font-size: clamp(13px, 1.8vw, 16px);
+    letter-spacing: 0.12em; font-weight: 300;
+    transition: color 0.35s;
+    /* dark */
+    color: rgba(255,255,255,0.4);
+  }
+  body.light .welcome-sub {
+    color: rgba(0,0,0,0.4);
+  }
 
-        /* Floating particles */
-        .particles { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
-        .particle {
-            position: absolute;
-            border-radius: 50%;
-            background: rgba(168,85,247,0.25);
-            animation: floatUp linear infinite;
-        }
-        @keyframes floatUp {
-            0%   { transform: translateY(100vh) scale(0); opacity: 0; }
-            10%  { opacity: 1; }
-            90%  { opacity: 0.6; }
-            100% { transform: translateY(-20px) scale(1); opacity: 0; }
-        }
+  /* ── Login Card ── */
+  .card {
+    width: 420px;
+    min-width: 340px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 22px;
+    padding: 46px 42px 40px;
+    margin-right: 2vw;
+    transition: background 0.35s, border-color 0.35s, box-shadow 0.35s;
+    /* dark */
+    background: rgba(20,20,20,0.85);
+    border: 1px solid #2a2a2a;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.04);
+  }
+  body.light .card {
+    background: rgba(255,255,255,0.88);
+    border-color: #ddd;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.1), 0 2px 8px rgba(0,0,0,0.06);
+  }
 
-        /* Shimmer button */
-        .btn-primary { position: relative; overflow: hidden; }
-        .btn-primary::after {
-            content: '';
-            position: absolute; top: 0; left: -100%;
-            width: 60%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
-            transform: skewX(-20deg);
-            transition: left 0.6s ease;
-        }
-        .btn-primary:hover::after { left: 140%; }
+  /* ── Card Title ── */
+  .card-title {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 28px;
+    transition: color 0.35s;
+    color: #fff;
+  }
+  body.light .card-title {
+    color: #111;
+  }
 
-        .card-header {
-            margin-bottom: 28px;
-            text-align: center;
-        }
-        .card-title {
-            font-size: 20px;
-            font-weight: 800;
-            color: #fff;
-            letter-spacing: -0.02em;
-            margin-bottom: 5px;
-        }
-        .card-sub {
-            font-size: 12.5px;
-            color: rgba(255,255,255,0.45);
-            font-weight: 400;
-        }
+  /* ── Field Labels ── */
+  .field-label {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 8px;
+    margin-top: 20px;
+    transition: color 0.35s;
+    color: rgba(255,255,255,0.6);
+  }
+  body.light .field-label { color: rgba(0,0,0,0.6); }
+  .field-label:first-of-type { margin-top: 0; }
 
-        .card-divider {
-            height: 1px;
-            background: linear-gradient(to right, transparent, rgba(180,100,255,0.25), transparent);
-            margin: 0 0 24px;
-        }
+  /* ── Inputs ── */
+  .field-input {
+    width: 100%;
+    border-radius: 30px;
+    padding: 13px 20px;
+    font-size: 14px;
+    font-family: inherit; outline: none;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+    /* dark */
+    background: rgba(255,255,255,0.07);
+    border: 1px solid #333;
+    color: #fff;
+  }
+  body.light .field-input {
+    background: rgba(0,0,0,0.05);
+    border-color: #ddd;
+    color: #111;
+  }
+  .field-input::placeholder { color: rgba(255,255,255,0.25); }
+  body.light .field-input::placeholder { color: rgba(0,0,0,0.25); }
+  .field-input:focus {
+    background: rgba(255,255,255,0.1);
+    border-color: #555;
+  }
+  body.light .field-input:focus {
+    background: rgba(0,0,0,0.07);
+    border-color: #999;
+  }
+  .field-input[type="password"] { letter-spacing: 3px; font-size: 18px; }
+  .field-input[type="password"]::placeholder { letter-spacing: 3px; font-size: 14px; }
 
-        /* ── FORM FIELDS ── */
-        .field-label {
-            font-size: 11px;
-            color: rgba(255,255,255,0.7);
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.09em;
-            margin-bottom: 7px;
-            margin-top: 18px;
-            display: block;
-        }
-        .field-label:first-of-type { margin-top: 0; }
+  /* ── Remember Row ── */
+  .remember-row {
+    display: flex; align-items: center;
+    gap: 9px; margin: 18px 0 24px;
+  }
+  .remember-row input[type="checkbox"] {
+    width: 16px; height: 16px;
+    cursor: pointer;
+    accent-color: #fff;
+  }
+  body.light .remember-row input[type="checkbox"] { accent-color: #111; }
+  .remember-row label {
+    font-size: 13px; cursor: pointer;
+    transition: color 0.35s;
+    color: rgba(255,255,255,0.5);
+  }
+  body.light .remember-row label { color: rgba(0,0,0,0.45); }
 
-        .field-input {
-            width: 100%;
-            background: rgba(180, 130, 220, 0.22);
-            border: 1px solid rgba(180,100,255,0.2);
-            border-radius: 30px;
-            padding: 12px 20px;
-            color: #fff;
-            font-size: 14px;
-            font-family: 'Inter', sans-serif;
-            outline: none;
-            transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
-        }
-        .field-input::placeholder { color: rgba(255,255,255,0.4); }
-        .field-input:focus {
-            background: rgba(180, 130, 220, 0.35);
-            border-color: rgba(168,85,247,0.5);
-            box-shadow: 0 0 0 3px rgba(124,58,237,0.15);
-        }
+  /* ── Sign In Button ── */
+  .sign-in-btn {
+    width: 100%;
+    border: none; border-radius: 30px;
+    padding: 15px;
+    font-size: 13px; font-weight: 700;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    cursor: pointer; font-family: inherit;
+    transition: opacity 0.15s, transform 0.1s, background 0.35s, color 0.35s, box-shadow 0.35s;
+    margin-bottom: 24px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    /* dark */
+    background: #fff;
+    color: #000;
+    box-shadow: 0 4px 20px rgba(255,255,255,0.15);
+  }
+  body.light .sign-in-btn {
+    background: #111;
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  }
+  .sign-in-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+  .sign-in-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
-        /* ── REMEMBER ROW ── */
-        .remember-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin: 16px 0 22px;
-        }
-        .remember-left {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .remember-row input[type="checkbox"] {
-            width: 15px; height: 15px;
-            accent-color: #8B5CF6;
-            cursor: pointer;
-            border-radius: 4px;
-        }
-        .remember-row label {
-            color: rgba(255,255,255,0.65);
-            font-size: 12.5px;
-            cursor: pointer;
-        }
-        .forgot-link {
-            font-size: 12px;
-            color: rgba(255,255,255,0.4);
-            cursor: pointer;
-            background: none;
-            border: none;
-            font-family: inherit;
-            transition: color 0.15s;
-        }
-        .forgot-link:hover { color: rgba(255,255,255,0.7); }
+  /* ── Card Footer ── */
+  .card-footer { text-align: center; }
+  .card-footer p {
+    font-size: 13px;
+    margin-bottom: 8px;
+    transition: color 0.35s;
+    color: rgba(255,255,255,0.35);
+  }
+  body.light .card-footer p { color: rgba(0,0,0,0.4); }
+  .card-footer a {
+    font-weight: 700; text-decoration: none;
+    transition: color 0.35s;
+    color: #fff;
+  }
+  body.light .card-footer a { color: #111; }
+  .card-footer a:hover { text-decoration: underline; }
 
-        /* ── ERROR MESSAGE ── */
-        .error-msg {
-            display: none;
-            color: #F87171;
-            font-size: 12px;
-            font-weight: 600;
-            text-align: center;
-            margin-bottom: 14px;
-            padding: 8px 12px;
-            background: rgba(248,113,113,0.08);
-            border: 1px solid rgba(248,113,113,0.2);
-            border-radius: 10px;
-        }
-        .error-msg.show { display: block; }
+  .forgot-link {
+    font-size: 12px; cursor: pointer; display: inline-block; text-decoration: none;
+    transition: color 0.35s;
+    color: rgba(255,255,255,0.25);
+  }
+  body.light .forgot-link { color: rgba(0,0,0,0.25); }
+  .forgot-link:hover { color: rgba(255,255,255,0.6); }
+  body.light .forgot-link:hover { color: rgba(0,0,0,0.6); }
 
-        /* ── SIGN IN BUTTON ── */
-        .sign-in-btn {
-            width: 100%;
-            background: linear-gradient(90deg, #9333EA, #7B2FD6);
-            border: none;
-            border-radius: 30px;
-            padding: 13.5px;
-            color: #fff;
-            font-size: 13px;
-            font-weight: 700;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            cursor: pointer;
-            font-family: 'Inter', sans-serif;
-            box-shadow: 0 6px 24px rgba(139,68,232,0.5);
-            transition: opacity 0.15s, transform 0.12s, box-shadow 0.15s;
-        }
-        .sign-in-btn:hover:not(:disabled) {
-            opacity: 0.92;
-            transform: translateY(-1px);
-            box-shadow: 0 8px 28px rgba(139,68,232,0.65);
-        }
-        .sign-in-btn:active:not(:disabled) { transform: scale(0.98); }
-        .sign-in-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  /* ── Spinner / Error ── */
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid transparent;
+    border-top-color: #000;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  body.light .spinner { border-top-color: #fff; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .error-message {
+    color: #ff5555; font-size: 12px; margin-top: 10px;
+    text-align: center; display: none;
+  }
+  body.light .error-message { color: #cc0000; }
 
-        /* ── CARD FOOTER ── */
-        .card-footer {
-            text-align: center;
-            margin-top: 20px;
-        }
-        .card-footer p {
-            font-size: 12.5px;
-            color: rgba(255,255,255,0.5);
-        }
-        .card-footer a {
-            color: #fff;
-            font-weight: 700;
-            text-decoration: none;
-            transition: opacity 0.15s;
-        }
-        .card-footer a:hover { opacity: 0.8; text-decoration: underline; }
-    </style>
+  /* ─── DARK BG SVG Gradients ─── */
+  .bg-dark { display: block; }
+  .bg-light { display: none; }
+  body.light .bg-dark { display: none; }
+  body.light .bg-light { display: block; }
+</style>
 </head>
 <body>
 
-<!-- FULL SVG BACKGROUND SCENE (from reference design) -->
-<svg class="bg-scene" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<!-- Theme Toggle -->
+<button class="theme-toggle" id="theme-toggle" aria-label="Toggle Theme">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <circle cx="12" cy="12" r="5"/>
+    <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+  </svg>
+</button>
+
+<!-- ══ DARK BACKGROUND SCENE ══ (same scene as welcome-login-dark-mono.html) -->
+<svg class="bg-scene bg-dark" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#3B0764"/>
-      <stop offset="35%" stop-color="#5B1499"/>
-      <stop offset="70%" stop-color="#7C3AED"/>
-      <stop offset="100%" stop-color="#A21CAF"/>
+    <linearGradient id="dsky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#000000"/>
+      <stop offset="40%"  stop-color="#0a0a0a"/>
+      <stop offset="75%"  stop-color="#181818"/>
+      <stop offset="100%" stop-color="#242424"/>
     </linearGradient>
-    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#7C2D12"/>
-      <stop offset="50%" stop-color="#92400E"/>
-      <stop offset="100%" stop-color="#5C2308"/>
+    <linearGradient id="dground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#1c1c1c"/>
+      <stop offset="50%"  stop-color="#141414"/>
+      <stop offset="100%" stop-color="#0a0a0a"/>
     </linearGradient>
-    <radialGradient id="cloudGlow1" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#FBBF24" stop-opacity="0.3"/>
-      <stop offset="40%" stop-color="#EC4899" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="#7C3AED" stop-opacity="0"/>
+    <radialGradient id="dcloudGlow1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="50%"  stop-color="#aaaaaa" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#000"    stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="cloudGlow2" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#F472B6" stop-opacity="0.35"/>
-      <stop offset="50%" stop-color="#C084FC" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="#7C3AED" stop-opacity="0"/>
+    <radialGradient id="dcloudGlow2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="#ffffff" stop-opacity="0.05"/>
+      <stop offset="60%"  stop-color="#666"    stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#000"    stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="cloudGlow3" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#FBBF24" stop-opacity="0.25"/>
-      <stop offset="60%" stop-color="#F59E0B" stop-opacity="0.08"/>
-      <stop offset="100%" stop-color="#9333EA" stop-opacity="0"/>
+    <radialGradient id="dcloudGlow3" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="#ffffff" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#000"    stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="mesa1" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#6B1D0A"/>
-      <stop offset="100%" stop-color="#5C1508"/>
+    <linearGradient id="dmesa1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#2a2a2a"/>
+      <stop offset="100%" stop-color="#111111"/>
     </linearGradient>
-    <linearGradient id="mesa2" x1="0" y1="0" x2="0.3" y2="1">
-      <stop offset="0%" stop-color="#78340E"/>
-      <stop offset="100%" stop-color="#62280A"/>
+    <linearGradient id="dmesa2" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0%"   stop-color="#333333"/>
+      <stop offset="100%" stop-color="#1a1a1a"/>
     </linearGradient>
-    <linearGradient id="treeShadow" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#1E0638"/>
-      <stop offset="100%" stop-color="#0F0220"/>
+    <linearGradient id="dmesa3" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%"   stop-color="#222222"/>
+      <stop offset="100%" stop-color="#0d0d0d"/>
     </linearGradient>
-    <linearGradient id="haze" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0%" stop-color="#A21CAF" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#7C3AED" stop-opacity="0"/>
+    <linearGradient id="dtreeShadow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#1a1a1a"/>
+      <stop offset="100%" stop-color="#080808"/>
+    </linearGradient>
+    <linearGradient id="dhaze" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%"   stop-color="#ffffff" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#000"    stop-opacity="0"/>
     </linearGradient>
   </defs>
 
-  <!-- SKY -->
-  <rect width="1280" height="720" fill="url(#sky)"/>
+  <rect width="1280" height="720" fill="url(#dsky)"/>
 
-  <!-- CLOUD GLOWS -->
-  <ellipse cx="780" cy="290" rx="280" ry="220" fill="url(#cloudGlow1)"/>
-  <ellipse cx="800" cy="260" rx="200" ry="170" fill="url(#cloudGlow2)"/>
-  <ellipse cx="640" cy="200" rx="320" ry="180" fill="url(#cloudGlow3)"/>
+  <!-- Subtle cloud glows -->
+  <ellipse cx="780" cy="290" rx="280" ry="220" fill="url(#dcloudGlow1)"/>
+  <ellipse cx="800" cy="260" rx="200" ry="170" fill="url(#dcloudGlow2)"/>
+  <ellipse cx="640" cy="200" rx="320" ry="180" fill="url(#dcloudGlow3)"/>
 
-  <!-- CLOUD WISPS -->
-  <path d="M650 420 Q680 280 720 200 Q760 120 800 140 Q850 160 860 240 Q870 320 840 380 Q820 430 780 450 Q730 470 680 460 Z" fill="rgba(240,160,200,0.22)"/>
-  <path d="M700 420 Q720 300 750 220 Q775 150 810 160 Q845 175 850 260 Q855 340 825 390 Q800 430 760 445 Q720 458 700 440 Z" fill="rgba(250,180,220,0.18)"/>
-  <path d="M200 350 Q240 300 270 320 Q300 340 280 380 Q260 420 220 410 Q190 400 200 370 Z" fill="rgba(220,150,240,0.18)"/>
-  <path d="M180 320 Q230 260 290 280 Q340 300 330 360 Q315 410 270 420 Q230 435 200 410 Q170 385 180 350 Z" fill="rgba(200,120,230,0.13)"/>
-  <path d="M480 380 Q510 340 530 300 Q550 260 540 230 Q535 210 520 220 Q490 240 480 280 Q470 320 475 360 Z" fill="rgba(255,200,230,0.15)"/>
-  <path d="M430 440 Q460 390 490 340 Q510 300 500 265 Q510 240 530 255 Q550 275 540 320 Q530 365 510 405 Q490 445 465 460 Q440 472 428 455 Z" fill="rgba(240,170,215,0.1)"/>
+  <!-- Cloud wisps - dark grey -->
+  <path d="M650 420 Q680 280 720 200 Q760 120 800 140 Q850 160 860 240 Q870 320 840 380 Q820 430 780 450 Q730 470 680 460 Z" fill="rgba(40,40,40,0.4)"/>
+  <path d="M700 420 Q720 300 750 220 Q775 150 810 160 Q845 175 850 260 Q855 340 825 390 Q800 430 760 445 Q720 458 700 440 Z" fill="rgba(50,50,50,0.3)"/>
+  <path d="M200 350 Q240 300 270 320 Q300 340 280 380 Q260 420 220 410 Q190 400 200 370 Z" fill="rgba(35,35,35,0.35)"/>
+  <path d="M180 320 Q230 260 290 280 Q340 300 330 360 Q315 410 270 420 Q230 435 200 410 Q170 385 180 350 Z" fill="rgba(30,30,30,0.3)"/>
+  <path d="M130 280 Q190 220 260 250 Q310 270 300 340 Q290 400 240 420 Q190 440 160 410 Q120 375 130 310 Z" fill="rgba(25,25,25,0.25)"/>
+  <path d="M480 380 Q510 340 530 300 Q550 260 540 230 Q535 210 520 220 Q490 240 480 280 Q470 320 475 360 Z" fill="rgba(45,45,45,0.3)"/>
+  <path d="M460 410 Q490 360 520 310 Q545 268 535 235 Q545 210 560 230 Q580 255 570 300 Q560 345 540 390 Q520 430 490 445 Q465 455 455 435 Z" fill="rgba(40,40,40,0.25)"/>
 
-  <!-- DISTANT MOUNTAINS -->
-  <path d="M0 480 Q100 420 200 440 Q300 455 380 430 Q450 410 520 430 Q600 450 650 440 Q700 428 750 445 Q820 465 900 445 Q970 428 1040 450 Q1120 470 1200 445 Q1240 435 1280 440 L1280 540 Q1100 520 900 525 Q700 530 500 520 Q300 510 0 525 Z" fill="rgba(80,20,130,0.55)"/>
+  <!-- Distant mountains -->
+  <path d="M0 480 Q100 420 200 440 Q300 455 380 430 Q450 410 520 430 Q600 450 650 440 Q700 428 750 445 Q820 465 900 445 Q970 428 1040 450 Q1120 470 1200 445 Q1240 435 1280 440 L1280 540 Q1100 520 900 525 Q700 530 500 520 Q300 510 0 525 Z" fill="rgba(30,30,30,0.6)"/>
 
-  <!-- GROUND -->
-  <rect x="0" y="540" width="1280" height="180" fill="url(#ground)"/>
-  <ellipse cx="300" cy="570" rx="250" ry="28" fill="rgba(120,48,32,0.4)"/>
-  <ellipse cx="900" cy="580" rx="300" ry="22" fill="rgba(100,38,22,0.35)"/>
+  <!-- Ground -->
+  <rect x="0" y="540" width="1280" height="180" fill="url(#dground)"/>
+  <ellipse cx="300" cy="570" rx="250" ry="30" fill="rgba(30,30,30,0.5)"/>
+  <ellipse cx="900" cy="580" rx="300" ry="25" fill="rgba(25,25,25,0.4)"/>
 
-  <!-- MESA ROCKS LEFT -->
-  <path d="M300 540 Q305 460 312 400 Q316 370 321 360 Q326 370 329 400 Q333 440 335 540 Z" fill="url(#mesa1)"/>
-  <path d="M272 540 Q277 470 286 430 Q295 400 305 390 Q320 395 334 415 Q346 435 350 470 Q354 505 356 540 Z" fill="url(#mesa2)"/>
-  <path d="M345 540 Q349 490 353 460 Q356 440 360 432 Q364 440 367 460 Q370 490 373 540 Z" fill="rgba(80,24,8,0.9)"/>
-  <path d="M255 540 Q258 505 262 490 Q265 478 269 474 Q273 478 275 490 Q278 510 280 540 Z" fill="rgba(90,28,10,0.88)"/>
-  <path d="M382 540 Q385 510 388 498 Q391 488 394 485 Q397 488 399 500 Q401 515 404 540 Z" fill="rgba(100,34,14,0.82)"/>
+  <!-- Mesa rocks -->
+  <path d="M310 540 Q315 460 320 400 Q323 370 328 360 Q333 370 336 400 Q340 440 342 540 Z" fill="url(#dmesa1)"/>
+  <path d="M280 540 Q285 470 295 430 Q305 400 315 390 Q330 395 345 415 Q358 435 362 470 Q366 505 368 540 Z" fill="url(#dmesa2)"/>
+  <path d="M350 540 Q354 490 358 460 Q361 440 365 432 Q369 440 372 460 Q375 490 378 540 Z" fill="url(#dmesa3)"/>
+  <path d="M260 540 Q264 505 268 490 Q272 478 276 474 Q280 478 282 490 Q285 510 287 540 Z" fill="rgba(20,20,20,0.9)"/>
+  <path d="M390 540 Q394 510 397 498 Q400 488 403 485 Q406 488 408 500 Q410 515 413 540 Z" fill="rgba(22,22,22,0.85)"/>
+  <path d="M830 540 Q835 495 842 465 Q847 447 854 440 Q860 447 865 465 Q871 490 875 540 Z" fill="rgba(18,18,18,0.7)"/>
+  <path d="M855 540 Q862 490 872 460 Q880 437 890 430 Q900 437 908 460 Q916 490 920 540 Z" fill="rgba(20,20,20,0.65)"/>
 
-  <!-- MESA ROCKS RIGHT (behind card area) -->
-  <path d="M820 540 Q825 495 832 465 Q837 447 844 440 Q850 447 855 465 Q861 490 865 540 Z" fill="rgba(70,22,8,0.65)"/>
-  <path d="M848 540 Q854 490 864 460 Q872 437 882 430 Q892 437 900 460 Q908 490 912 540 Z" fill="rgba(80,26,10,0.6)"/>
+  <!-- Dark trees -->
+  <rect x="1140" y="430" width="12" height="120" fill="url(#dtreeShadow)" rx="3"/>
+  <ellipse cx="1146" cy="410" rx="35" ry="55" fill="rgba(10,10,10,0.95)"/>
+  <ellipse cx="1135" cy="435" rx="25" ry="40" fill="rgba(8,8,8,0.9)"/>
+  <ellipse cx="1158" cy="428" rx="22" ry="38" fill="rgba(8,8,8,0.85)"/>
+  <rect x="1195" y="450" width="10" height="100" fill="url(#dtreeShadow)" rx="2"/>
+  <ellipse cx="1200" cy="430" rx="28" ry="45" fill="rgba(10,10,10,0.9)"/>
+  <ellipse cx="1190" cy="452" rx="20" ry="32" fill="rgba(7,7,7,0.85)"/>
+  <rect x="1095" y="465" width="9" height="90" fill="url(#dtreeShadow)" rx="2"/>
+  <ellipse cx="1099" cy="448" rx="24" ry="40" fill="rgba(10,10,10,0.85)"/>
+  <rect x="155" y="490" width="8" height="65" fill="rgba(10,10,10,0.8)" rx="2"/>
+  <ellipse cx="159" cy="478" rx="20" ry="30" fill="rgba(10,10,10,0.75)"/>
 
-  <!-- TREES RIGHT SIDE -->
-  <rect x="1135" y="430" width="12" height="120" fill="url(#treeShadow)" rx="3"/>
-  <ellipse cx="1141" cy="408" rx="34" ry="54" fill="rgba(20,4,42,0.88)"/>
-  <ellipse cx="1130" cy="432" rx="24" ry="38" fill="rgba(16,3,36,0.82)"/>
-  <ellipse cx="1153" cy="426" rx="21" ry="36" fill="rgba(16,3,36,0.78)"/>
-  <rect x="1190" y="450" width="10" height="100" fill="url(#treeShadow)" rx="2"/>
-  <ellipse cx="1195" cy="428" rx="27" ry="44" fill="rgba(18,4,40,0.82)"/>
-  <rect x="1090" y="465" width="9" height="88" fill="url(#treeShadow)" rx="2"/>
-  <ellipse cx="1094" cy="446" rx="23" ry="38" fill="rgba(18,4,40,0.78)"/>
-  <rect x="150" y="490" width="8" height="65" fill="rgba(18,3,38,0.7)" rx="2"/>
-  <ellipse cx="154" cy="476" rx="19" ry="28" fill="rgba(18,3,38,0.65)"/>
+  <!-- Subtle star dots -->
+  <circle cx="100" cy="60" r="1" fill="rgba(255,255,255,0.5)"/>
+  <circle cx="240" cy="40" r="1.2" fill="rgba(255,255,255,0.4)"/>
+  <circle cx="400" cy="80" r="0.8" fill="rgba(255,255,255,0.35)"/>
+  <circle cx="560" cy="30" r="1" fill="rgba(255,255,255,0.45)"/>
+  <circle cx="720" cy="55" r="0.9" fill="rgba(255,255,255,0.3)"/>
+  <circle cx="900" cy="35" r="1.1" fill="rgba(255,255,255,0.4)"/>
+  <circle cx="1060" cy="70" r="0.8" fill="rgba(255,255,255,0.35)"/>
+  <circle cx="1180" cy="45" r="1" fill="rgba(255,255,255,0.3)"/>
+  <circle cx="320" cy="110" r="0.7" fill="rgba(255,255,255,0.25)"/>
+  <circle cx="850" cy="90" r="0.9" fill="rgba(255,255,255,0.3)"/>
 
-  <!-- HAZE -->
-  <rect x="0" y="480" width="1280" height="120" fill="url(#haze)"/>
-  <rect x="0" y="670" width="1280" height="50" fill="rgba(30,5,16,0.5)"/>
-  <rect x="0" y="540" width="1280" height="4" fill="rgba(0,0,0,0.12)"/>
+  <rect x="0" y="480" width="1280" height="120" fill="url(#dhaze)"/>
+  <rect x="0" y="670" width="1280" height="50" fill="rgba(0,0,0,0.6)"/>
+  <rect x="0" y="540" width="1280" height="4" fill="rgba(255,255,255,0.03)"/>
 </svg>
 
-<!-- FLOATING PARTICLES -->
-<div class="particles" id="particles-container"></div>
+<!-- ══ LIGHT BACKGROUND SCENE ══ (same scene as welcome-login-light-mono.html) -->
+<svg class="bg-scene bg-light" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="lsky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#f8f8f8"/>
+      <stop offset="35%"  stop-color="#f0f0f0"/>
+      <stop offset="70%"  stop-color="#e8e8e8"/>
+      <stop offset="100%" stop-color="#d8d8d8"/>
+    </linearGradient>
+    <linearGradient id="lground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#d0d0d0"/>
+      <stop offset="50%"  stop-color="#c0c0c0"/>
+      <stop offset="100%" stop-color="#b0b0b0"/>
+    </linearGradient>
+    <radialGradient id="lcloudGlow1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="#000000" stop-opacity="0.06"/>
+      <stop offset="50%"  stop-color="#555555" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#fff"    stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lcloudGlow2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="#000000" stop-opacity="0.05"/>
+      <stop offset="60%"  stop-color="#888"    stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#fff"    stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lmesa1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#b0b0b0"/>
+      <stop offset="100%" stop-color="#888888"/>
+    </linearGradient>
+    <linearGradient id="lmesa2" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0%"   stop-color="#c0c0c0"/>
+      <stop offset="100%" stop-color="#999999"/>
+    </linearGradient>
+    <linearGradient id="lmesa3" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%"   stop-color="#aaaaaa"/>
+      <stop offset="100%" stop-color="#808080"/>
+    </linearGradient>
+    <linearGradient id="ltreeShadow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#888888"/>
+      <stop offset="100%" stop-color="#555555"/>
+    </linearGradient>
+    <linearGradient id="lhaze" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%"   stop-color="#000" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
 
-<!-- DECORATIVE CIRCLES -->
+  <rect width="1280" height="720" fill="url(#lsky)"/>
+
+  <!-- Soft cloud glows -->
+  <ellipse cx="780" cy="290" rx="280" ry="220" fill="url(#lcloudGlow1)"/>
+  <ellipse cx="800" cy="260" rx="200" ry="170" fill="url(#lcloudGlow2)"/>
+  <ellipse cx="640" cy="200" rx="320" ry="180" fill="url(#lcloudGlow1)"/>
+
+  <!-- Cloud wisps — light grey -->
+  <path d="M650 420 Q680 280 720 200 Q760 120 800 140 Q850 160 860 240 Q870 320 840 380 Q820 430 780 450 Q730 470 680 460 Z" fill="rgba(200,200,200,0.45)"/>
+  <path d="M700 420 Q720 300 750 220 Q775 150 810 160 Q845 175 850 260 Q855 340 825 390 Q800 430 760 445 Q720 458 700 440 Z" fill="rgba(210,210,210,0.35)"/>
+  <path d="M200 350 Q240 300 270 320 Q300 340 280 380 Q260 420 220 410 Q190 400 200 370 Z" fill="rgba(195,195,195,0.4)"/>
+  <path d="M180 320 Q230 260 290 280 Q340 300 330 360 Q315 410 270 420 Q230 435 200 410 Q170 385 180 350 Z" fill="rgba(190,190,190,0.3)"/>
+  <path d="M130 280 Q190 220 260 250 Q310 270 300 340 Q290 400 240 420 Q190 440 160 410 Q120 375 130 310 Z" fill="rgba(185,185,185,0.25)"/>
+  <path d="M480 380 Q510 340 530 300 Q550 260 540 230 Q535 210 520 220 Q490 240 480 280 Q470 320 475 360 Z" fill="rgba(205,205,205,0.35)"/>
+  <path d="M460 410 Q490 360 520 310 Q545 268 535 235 Q545 210 560 230 Q580 255 570 300 Q560 345 540 390 Q520 430 490 445 Q465 455 455 435 Z" fill="rgba(200,200,200,0.28)"/>
+
+  <!-- Distant mountains -->
+  <path d="M0 480 Q100 420 200 440 Q300 455 380 430 Q450 410 520 430 Q600 450 650 440 Q700 428 750 445 Q820 465 900 445 Q970 428 1040 450 Q1120 470 1200 445 Q1240 435 1280 440 L1280 540 Q1100 520 900 525 Q700 530 500 520 Q300 510 0 525 Z" fill="rgba(180,180,180,0.5)"/>
+
+  <!-- Ground -->
+  <rect x="0" y="540" width="1280" height="180" fill="url(#lground)"/>
+  <ellipse cx="300" cy="570" rx="250" ry="30" fill="rgba(180,180,180,0.4)"/>
+  <ellipse cx="900" cy="580" rx="300" ry="25" fill="rgba(170,170,170,0.35)"/>
+
+  <!-- Mesa rocks -->
+  <path d="M310 540 Q315 460 320 400 Q323 370 328 360 Q333 370 336 400 Q340 440 342 540 Z" fill="url(#lmesa1)"/>
+  <path d="M280 540 Q285 470 295 430 Q305 400 315 390 Q330 395 345 415 Q358 435 362 470 Q366 505 368 540 Z" fill="url(#lmesa2)"/>
+  <path d="M350 540 Q354 490 358 460 Q361 440 365 432 Q369 440 372 460 Q375 490 378 540 Z" fill="url(#lmesa3)"/>
+  <path d="M260 540 Q264 505 268 490 Q272 478 276 474 Q280 478 282 490 Q285 510 287 540 Z" fill="rgba(150,150,150,0.9)"/>
+  <path d="M390 540 Q394 510 397 498 Q400 488 403 485 Q406 488 408 500 Q410 515 413 540 Z" fill="rgba(155,155,155,0.85)"/>
+  <path d="M830 540 Q835 495 842 465 Q847 447 854 440 Q860 447 865 465 Q871 490 875 540 Z" fill="rgba(145,145,145,0.7)"/>
+  <path d="M855 540 Q862 490 872 460 Q880 437 890 430 Q900 437 908 460 Q916 490 920 540 Z" fill="rgba(148,148,148,0.65)"/>
+
+  <!-- Trees — mid grey silhouettes -->
+  <rect x="1140" y="430" width="12" height="120" fill="url(#ltreeShadow)" rx="3"/>
+  <ellipse cx="1146" cy="410" rx="35" ry="55" fill="rgba(100,100,100,0.75)"/>
+  <ellipse cx="1135" cy="435" rx="25" ry="40" fill="rgba(90,90,90,0.7)"/>
+  <ellipse cx="1158" cy="428" rx="22" ry="38" fill="rgba(90,90,90,0.65)"/>
+  <rect x="1195" y="450" width="10" height="100" fill="url(#ltreeShadow)" rx="2"/>
+  <ellipse cx="1200" cy="430" rx="28" ry="45" fill="rgba(100,100,100,0.7)"/>
+  <ellipse cx="1190" cy="452" rx="20" ry="32" fill="rgba(85,85,85,0.65)"/>
+  <rect x="1095" y="465" width="9" height="90" fill="url(#ltreeShadow)" rx="2"/>
+  <ellipse cx="1099" cy="448" rx="24" ry="40" fill="rgba(100,100,100,0.65)"/>
+  <rect x="155" y="490" width="8" height="65" fill="rgba(110,110,110,0.6)" rx="2"/>
+  <ellipse cx="159" cy="478" rx="20" ry="30" fill="rgba(110,110,110,0.55)"/>
+
+  <rect x="0" y="480" width="1280" height="120" fill="url(#lhaze)"/>
+  <rect x="0" y="670" width="1280" height="50" fill="rgba(0,0,0,0.08)"/>
+  <rect x="0" y="540" width="1280" height="4" fill="rgba(0,0,0,0.06)"/>
+</svg>
+
+<!-- Decorative circles (no triangle!) -->
 <div class="deco deco-tl"></div>
 <div class="deco deco-br"></div>
 <div class="deco deco-bl"></div>
 
-<!-- BRAND TOP RIGHT -->
-<div class="deco-brand">
-    <div class="deco-brand-dot">
-        <svg viewBox="0 0 18 18" fill="none">
-            <circle cx="9" cy="9" r="7" stroke="#A855F7" stroke-width="1.2"/>
-            <circle cx="9" cy="9" r="3" fill="#7C3AED"/>
-            <circle cx="9" cy="9" r="1.2" fill="rgba(255,255,255,0.65)"/>
-        </svg>
-    </div>
-    <span class="deco-brand-label">Cognos AI</span>
-</div>
-
-<!-- PAGE CONTENT -->
+<!-- Page Layout -->
 <div class="page">
-    <!-- LEFT: Welcome Copy -->
-    <div class="left-text">
-        <div class="cognos-tag">
-            <div class="cognos-tag-dot">
-                <svg viewBox="0 0 10 10" fill="none">
-                    <circle cx="5" cy="5" r="4" stroke="#A855F7" stroke-width="1"/>
-                    <circle cx="5" cy="5" r="1.5" fill="#A855F7"/>
-                </svg>
-            </div>
-            <span class="cognos-tag-text">Enterprise RAG Platform</span>
-        </div>
-        <h1 class="welcome-heading">Welcome<br><span>Back</span></h1>
-        <p class="welcome-sub">Your intelligent document<br>workspace awaits...</p>
+  <div class="left-text">
+    <h1 class="welcome-heading">Welcome</h1>
+    <p class="welcome-sub">Have a great journey ahead...</p>
+  </div>
+
+  <form class="card" id="auth-form">
+    <div class="card-title">Sign in to Cognos</div>
+
+    <div class="field-label">Email</div>
+    <input class="field-input" type="email" id="email" required placeholder="you@company.com" autocomplete="email"/>
+
+    <div class="field-label">Password</div>
+    <input class="field-input" type="password" id="password" required placeholder="••••••••" minlength="6"/>
+
+    <div class="remember-row">
+      <input type="checkbox" id="remember" checked/>
+      <label for="remember">Remember me</label>
     </div>
 
-    <!-- RIGHT: Login Card -->
-    <div class="card">
-        <div class="card-header">
-            <div class="card-title">Sign In</div>
-            <div class="card-sub">Access your workspace</div>
-        </div>
-        <div class="card-divider"></div>
+    <button type="submit" class="sign-in-btn" id="submit-btn">
+      <span class="btn-text">SIGN IN</span>
+      <span class="spinner" style="display:none;"></span>
+    </button>
+    <div id="error-msg" class="error-message"></div>
 
-        <form id="login-form">
-            <label class="field-label" for="email">Email Address</label>
-            <input class="field-input" type="email" id="email" required placeholder="name@company.com" autocomplete="email">
-
-            <label class="field-label" for="password">Password</label>
-            <input class="field-input" type="password" id="password" required placeholder="••••••••" autocomplete="current-password">
-
-            <div class="remember-row">
-                <div class="remember-left">
-                    <input type="checkbox" id="remember" checked>
-                    <label for="remember">Remember me</label>
-                </div>
-                <button type="button" class="forgot-link">Forgot Password</button>
-            </div>
-
-            <div id="error-msg" class="error-msg"></div>
-
-            <button type="submit" class="sign-in-btn" id="submit-btn">SIGN IN</button>
-        </form>
-
-        <div class="card-footer">
-            <p>Don't have an account? <a href="/signup">Sign Up</a></p>
-        </div>
+    <div class="card-footer">
+      <p>Don't have an account? <a href='signup.html'>Sign Up</a></p>
+      <a href='#' class='forgot-link'>Forgot Password</a>
     </div>
+  </form>
 </div>
 
 <script>
-    document.getElementById('login-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const email    = document.getElementById('email').value.trim();
-        const password = document.getElementById('password').value;
-        const errorDiv = document.getElementById('error-msg');
-        const btn      = document.getElementById('submit-btn');
+  // ── Theme Toggle ──
+  const toggleBtn = document.getElementById('theme-toggle');
+  const savedTheme = localStorage.getItem('theme') || 'dark';
+  if (savedTheme === 'light') document.body.classList.add('light');
 
-        btn.innerText = 'Authenticating...';
-        btn.disabled  = true;
-        errorDiv.classList.remove('show');
+  toggleBtn.addEventListener('click', () => {
+    document.body.classList.toggle('light');
+    const isLight = document.body.classList.contains('light');
+    localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    // Sync icon
+    toggleBtn.innerHTML = isLight
+      ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>`
+      : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>`;
+  });
 
-        try {
-            const res  = await fetch('/auth/login', {
-                method:  'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body:    JSON.stringify({ email, password })
-            });
-            const data = await res.json();
+  // Set correct icon on load
+  if (savedTheme === 'light') {
+    toggleBtn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>`;
+  }
 
-            if (res.ok) {
-                localStorage.setItem('cognos_session', JSON.stringify(data.session));
-                btn.innerText = 'Welcome back ✓';
-                setTimeout(() => { window.location.href = '/workspace'; }, 600);
-            } else {
-                errorDiv.innerText = data.detail || 'Invalid credentials';
-                errorDiv.classList.add('show');
-                btn.innerText = 'SIGN IN';
-                btn.disabled  = false;
-            }
-        } catch (err) {
-            errorDiv.innerText = 'Connection failed. Please try again.';
-            errorDiv.classList.add('show');
-            btn.innerText = 'SIGN IN';
-            btn.disabled  = false;
-        }
-    });
+  // ── Auth Form ──
+  document.getElementById('auth-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email    = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    const btnText  = document.querySelector('.btn-text');
+    const spinner  = document.querySelector('.spinner');
+    const errorMsg = document.getElementById('error-msg');
 
-    // Generate floating particles
-    (function() {
-        const container = document.getElementById('particles-container');
-        if(!container) return;
-        const sizes = [3, 4, 5, 6, 7];
-        const count = 18;
-        for(let i = 0; i < count; i++) {
-            const p = document.createElement('div');
-            p.className = 'particle';
-            const size = sizes[Math.floor(Math.random() * sizes.length)];
-            p.style.cssText = `
-                width: ${size}px; height: ${size}px;
-                left: ${Math.random() * 100}%;
-                animation-duration: ${8 + Math.random() * 14}s;
-                animation-delay: ${Math.random() * 12}s;
-                opacity: ${0.2 + Math.random() * 0.5};
-            `;
-            container.appendChild(p);
-        }
-    })();
+    btnText.style.display = 'none';
+    spinner.style.display = 'block';
+    document.getElementById('submit-btn').disabled = true;
+    errorMsg.style.display = 'none';
+
+    try {
+      const response = await fetch('/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await response.json();
+
+      if (response.ok) {
+        localStorage.setItem('session', JSON.stringify(data.session));
+        localStorage.setItem('user',    JSON.stringify(data.user));
+        window.location.href = '/workspace';
+      } else {
+        errorMsg.textContent   = data.detail || 'Authentication failed';
+        errorMsg.style.display = 'block';
+      }
+    } catch (err) {
+      errorMsg.textContent   = 'Network error. Please try again.';
+      errorMsg.style.display = 'block';
+    } finally {
+      btnText.style.display = 'block';
+      spinner.style.display = 'none';
+      document.getElementById('submit-btn').disabled = false;
+    }
+  });
 </script>
 </body>
 </html>

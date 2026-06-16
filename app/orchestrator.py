@@ -122,12 +122,13 @@ class Orchestrator:
         """
         Handles Strict vs Hybrid Logic.
         """
-        # Initialize variables to avoid NameError
+        # Initialize variables
         context_text = ""
         web_context = ""
+        chunks = []
         
         # FULL CONTEXT LOGIC (Smart Context Switch)
-        current_context_file = active_file_path or self.active_file_path 
+        current_context_file = active_file_path or self.active_file_path
         
         # Resolve search filters: if a specific context file is active, restrict query to it.
         # Otherwise, filter by all active files in the vault.
@@ -135,163 +136,136 @@ class Orchestrator:
         
         # Check if we have an active file
         if current_context_file and os.path.exists(current_context_file):
-             file_size = os.path.getsize(current_context_file)
-             # Heuristic: 120,000 chars ~ 30k tokens.
-             CHAR_LIMIT = 120000 
-             
-             # Logic: Use Full Context IF small
-             force_full = "summar" in query.lower()
-             
-             if (file_size < CHAR_LIMIT or force_full):
-                 yield self._format_event("status", "📖 Reading Full Document (Precision Mode)...")
-                 from .ingest import get_file_content
-                 all_text = get_file_content(current_context_file)
-                 if all_text:
-                     # Second sanity check on actual text length
-                     if len(all_text) > CHAR_LIMIT and not force_full:
-                         yield self._format_event("status", "⚡ Text too long >30k tokens. Switching to RAG...")
-                         chunks = self.retriever.search(query, top_k=8, filters=search_filters) 
-                     else:
-                         context_text = all_text
-                         chunks = [] # Skip retrieval
-                 else:
-                     yield self._format_event("status", "⚠️ Full read failed. Falling back to search...")
-                     chunks = self.retriever.search(query, top_k=5, filters=search_filters)
-             else:
-                 yield self._format_event("status", "⚡ Large File Detected (>30k tokens). Using RAG (Speed Mode)...")
-                 
-                 chunks = self.retriever.search(query, top_k=8, filters=search_filters) # Higher K for multi-source
-                 context_text = ""
+            file_size = os.path.getsize(current_context_file)
+            # Heuristic: 120,000 chars ~ 30k tokens.
+            CHAR_LIMIT = 120000
+
+            # Always do full read for summarization; also for smaller files
+            force_full = "summar" in query.lower() or "overview" in query.lower() or "explain" in query.lower()
+
+            if file_size < CHAR_LIMIT or force_full:
+                yield self._format_event("status", "📖 Reading Full Document (Precision Mode)...")
+                from .ingest import get_file_content
+                all_text = get_file_content(current_context_file)
+                if all_text and len(all_text.strip()) > 50:
+                    # Second sanity check on actual text length
+                    if len(all_text) > CHAR_LIMIT and not force_full:
+                        yield self._format_event("status", "⚡ Text too long >30k tokens. Switching to RAG...")
+                        chunks = self.retriever.search(query, top_k=10, filters=search_filters)
+                    else:
+                        context_text = all_text
+                        chunks = []  # Skip retrieval — full document loaded
+                else:
+                    yield self._format_event("status", "⚠️ Full read failed. Falling back to RAG search...")
+                    chunks = self.retriever.search(query, top_k=8, filters=search_filters)
+            else:
+                yield self._format_event("status", "⚡ Large File Detected (>30k tokens). Using RAG (Speed Mode)...")
+                chunks = self.retriever.search(query, top_k=10, filters=search_filters)
         else:
-             # Standard RAG if no active file
-             chunks = self.retriever.search(query, top_k=5, filters=search_filters)
-             context_text = ""
-             
+            # Standard RAG if no active file — search across all vault files
+            yield self._format_event("status", "🔍 Searching across all indexed documents...")
+            chunks = self.retriever.search(query, top_k=8, filters=search_filters)
+
         # LOGGING MODE
-        print(f"Orchestrator: Active Mode = {mode.upper()}")
-        
-        # --- QUERY CONTEXTUALIZATION (New) ---
+        print(f"Orchestrator: Active Mode = {mode.upper()}, context_text_len={len(context_text)}, chunks={len(chunks)}")
+
+        # --- QUERY CONTEXTUALIZATION ---
         # If history exists, rewrite the query to be standalone.
         effective_query = query
         if history and len(history) > 0:
             try:
-                # Format history for the prompt
                 hist_text = ""
-                # Get last 3 turns to be safe and fast
-                recent_hist = history[-6:] 
+                recent_hist = history[-6:]
                 for msg in recent_hist:
                     role = msg.get("role", "unknown")
                     content = msg.get("parts", [""])[0] if isinstance(msg.get("parts"), list) else msg.get("content", "")
                     hist_text += f"{role}: {content}\n"
-                
-                contextualize_prompt = f"""
-                Given the conversation history, rewrite the user's latest query to be a standalone question that can be understood without the history.
-                Do NOT answer the question. JUST rewrite it.
-                If the query is already standalone, return it exactly as is.
-                
-                History:
-                {hist_text}
-                
-                Latest Query: {query}
-                
-                Standalone Query:"""
-                
-                # Use a fast model for this (MODEL_CHAT or MODEL_MAIN)
-                # We use generate_text (blocking) because we need the query before searching
+
+                contextualize_prompt = f"""Given the conversation history, rewrite the user's latest query to be a standalone question that can be understood without the history.
+Do NOT answer the question. JUST rewrite it.
+If the query is already standalone, return it exactly as is.
+
+History:
+{hist_text}
+
+Latest Query: {query}
+
+Standalone Query:"""
+
                 rewritten = generate_text(contextualize_prompt, model=MODEL_CHAT).strip()
-                
-                # Safety check: if empty or weird, keep original
+
                 if rewritten and len(rewritten) > 5:
                     print(f"Orchestrator: Contextualized Query: '{query}' -> '{rewritten}'")
                     effective_query = rewritten
-                    # Send a status update to UI so user knows
-                    yield self._format_event("status", f"Contextualizing: '{rewritten}'")
-                
+                    yield self._format_event("status", f"Contextualizing query...")
+
             except Exception as e:
                 print(f"Orchestrator: Contextualization failed: {e}")
-        
-        # STRICT MODE LOGIC (Validation)
-        # Use effective_query for retrieval checks
-        
-        # If we have a rewritten query, we should try to search with IT.
-        # But we also need to decide if we search again?
-        # The logic above (lines 110-145) ALREADY executed retrieval with the RAW query.
-        # This is a problem. We need to move this logic UP or repeat retrieval.
-        #
-        # OPTION: We assume the previous retrieval (lines 110-145) might have failed if it was a search.
-        # If we used Full Text (context_text), we are fine, we just filter the text.
-        # If we used RAG (chunks), we might have missed data.
-        
+
+        # If we contextualized and were using RAG (not full doc), re-search with better query
         if effective_query != query and not context_text:
-             yield self._format_event("status", "Re-ranking with new context...")
-             chunks = self.retriever.search(effective_query, top_k=5, filters=search_filters)
+            yield self._format_event("status", "Re-ranking with contextualized query...")
+            chunks = self.retriever.search(effective_query, top_k=8, filters=search_filters)
 
+        # STRICT MODE: refuse if no context at all
         if mode == "strict" and not context_text and not chunks:
-             yield self._format_event("error", "The provided documents do not contain information about this topic.")
-             return
+            yield self._format_event("error", "The provided documents do not contain information about this topic. Please upload relevant documents or switch to Hybrid mode.")
+            return
 
-
-        # HYBRID MODE LOGIC
+        # HYBRID MODE: Always augment with web search if selected
         if mode != "strict":
-            # Smart Search Logic: Only search if User provided URLs OR we are in Chat/Gap Analysis mode.
-            # Don't search if we are summarizing a document (File Context exists).
-            
-            should_search = False
-            if not context_text:
-                should_search = True # No local context -> Must search
-            
-            if should_search:
-                yield self._format_event("status", "🌐 Hybrid Mode: Searching Web for extra context...")
-                web_results = perform_web_search(query)
-                web_context = f"\n\n=== WEB SEARCH RESULTS ===\n{web_results}\n==========================\n"
-        
-        system_prompt = "" 
-        
-        # Load Prompt from File
-        if mode == "strict":
-             # Keep strict inline or load file. Let's keep inline for safety unless user complained about strict too.
-             # User mainly complained about Hybrid.
-             pass 
-        else:
-             # Load Hybrid Prompt
-             try:
-                 with open("prompts/hybrid_system.txt", "r") as f:
-                     system_prompt = f.read()
-             except:
-                 print("Error loading hybrid prompt file. Using fallback.")
-                 system_prompt = "You are a helpful assistant." # Fallback
+            yield self._format_event("status", "🌐 Hybrid Mode: Augmenting with Web Search...")
+            try:
+                web_results = perform_web_search(effective_query)
+                if web_results:
+                    web_context = f"\n\n=== WEB SEARCH RESULTS ===\n{web_results}\n==========================\n"
+            except Exception as we:
+                print(f"Web search failed: {we}")
+
 
         # Context Assembly
         doc_context = ""
-        if chunks: # If RAG was used
-             for c in chunks:
-                 doc_context += f"[Doc: {c.filename}, Page: {c.page_start}]\n{c.text}\n\n"
-        elif context_text: # Full Read
-             doc_context = context_text
-        
-        full_context = f"=== UPLOADED DOCUMENTS ===\n{doc_context}\n\n{web_context}"
-        
-        # PROMPT SELECTION
+        if context_text:  # Full Read mode
+            doc_context = context_text
+        elif chunks:  # RAG mode
+            for c in chunks:
+                doc_context += f"[Doc: {c.filename}, Page: {c.page_start}]\n{c.text}\n\n"
+
+        full_context = f"=== UPLOADED DOCUMENTS ===\n{doc_context}\n\n{web_context}".strip()
+
+        # PROMPT SELECTION — load from files for both modes
+        system_prompt = ""
         if mode == "strict":
-            system_prompt = f"""You are a strict data assistant. 
-            Answer ONLY using the provided context. If the answer is not in the file, state 'I cannot answer this based on the document.'
-            
-            CRITICAL RULES:
-            1. Do NOT use outside knowledge.
-            2. If the user asks for a summary, summarize ONLY the text in the Context.
-            3. If the context is empty, return exactly the string 'EMPTY_CONTEXT'.
-                    
-            Context:
-            {full_context}
-            """
+            try:
+                with open("prompts/strict_system.txt", "r") as f:
+                    system_prompt = f.read()
+                if "{context_str}" in system_prompt:
+                    system_prompt = system_prompt.format(context_str=full_context)
+                else:
+                    system_prompt += f"\n\nCONTEXT:\n{full_context}"
+            except Exception as e:
+                print(f"Failed to load strict prompt: {e}. Using fallback.")
+                system_prompt = f"""You are a strict document analyst. Answer ONLY using the provided context.
+If the answer is not in the context, say: 'The provided documents do not contain information about [topic].'
+Do NOT use outside knowledge. Cite sources as [Source: filename, Page: X].
+
+CONTEXT:
+{full_context}"""
         else:
-            # Hybrid Prompt is already loaded above, but we need to inject context logic if the file is a template
-            # If the file has {context_str}, format it.
-            if "{context_str}" in system_prompt:
-                system_prompt = system_prompt.format(context_str=full_context)
-            else:
-                # Append if no placeholder
-                system_prompt += f"\n\nCONTEXT:\n{full_context}"
+            try:
+                with open("prompts/hybrid_system.txt", "r") as f:
+                    system_prompt = f.read()
+                if "{context_str}" in system_prompt:
+                    system_prompt = system_prompt.format(context_str=full_context)
+                else:
+                    system_prompt += f"\n\nCONTEXT:\n{full_context}"
+            except Exception as e:
+                print(f"Failed to load hybrid prompt: {e}. Using fallback.")
+                system_prompt = f"""You are a helpful research assistant. Use the provided context to answer questions accurately.
+Always cite your sources. If context is insufficient, supplement with your knowledge but clearly label it as general knowledge.
+
+CONTEXT:
+{full_context}"""
         
         final_prompt = system_prompt
         

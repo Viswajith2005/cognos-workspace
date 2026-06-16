@@ -1,84 +1,83 @@
 <!DOCTYPE html>
+
 <html class="dark" lang="en">
 <head>
-    <meta charset="utf-8"/>
-    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>Cognos AI — Workspace</title>
-    <meta name="description" content="Cognos AI intelligent RAG workspace — powered by Zyricon design.">
-    <!-- Auth Check -->
-    <script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Cognos AI — Workspace</title>
+<meta content="Cognos AI intelligent RAG workspace — powered by Zyricon design." name="description"/>
+<!-- Auth Check -->
+<script>
         if (!localStorage.getItem('cognos_session')) {
             window.location.href = '/';
         }
+        // Initialize Theme
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        if (savedTheme === 'light') {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.classList.add('light');
+        } else {
+            document.documentElement.classList.remove('light');
+            document.documentElement.classList.add('dark');
+        }
     </script>
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-    <link href="https://fonts.googleapis.com" rel="preconnect"/>
-    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&amp;display=swap" rel="stylesheet"/>
-    <script id="tailwind-config">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
         tailwind.config = {
             darkMode: "class",
             theme: {
                 extend: {
                     colors: {
-                        /* ═══ ZYRICON PURPLE DESIGN SYSTEM ═══ */
-                        "background":                 "#0D0A14",
-                        "surface":                    "#0D0A14",
-                        "surface-dim":                "#0D0A14",
-                        "surface-bright":             "#221E2C",
-                        "surface-container-lowest":   "#080512",
-                        "surface-container-low":      "#13101C",
-                        "surface-container":          "#1A1628",
-                        "surface-container-high":     "#221E30",
-                        "surface-container-highest":  "#2D2840",
-                        "surface-variant":            "#2D2840",
-                        "surface-tint":               "#D2BBFF",
-                        "on-background":              "#E8DFEE",
-                        "on-surface":                 "#E8DFEE",
-                        "on-surface-variant":         "#9B97B8",
-                        "inverse-surface":            "#E8DFEE",
-                        "inverse-on-surface":         "#1A1628",
-                        "outline":                    "#6B6880",
-                        "outline-variant":            "#2A2440",
-                        /* Primary purple */
-                        "primary":                    "#D2BBFF",
-                        "on-primary":                 "#3F008E",
-                        "primary-container":          "#7C3AED",
-                        "on-primary-container":       "#EDE0FF",
-                        "primary-fixed":              "#A855F7",
-                        "primary-fixed-dim":          "#9333EA",
-                        "on-primary-fixed":           "#FFFFFF",
-                        "on-primary-fixed-variant":   "#D2BBFF",
-                        "inverse-primary":            "#7C3AED",
-                        /* Secondary purple */
-                        "secondary":                  "#C4B5FD",
-                        "on-secondary":               "#2C0051",
-                        "secondary-container":        "#6D28D9",
-                        "on-secondary-container":     "#DDD6FE",
-                        "secondary-fixed":            "#EDE9FE",
-                        "secondary-fixed-dim":        "#C4B5FD",
-                        "on-secondary-fixed":         "#1E0A3C",
-                        "on-secondary-fixed-variant": "#5B21B6",
-                        /* Tertiary accent */
-                        "tertiary":                   "#E2D9F3",
-                        "tertiary-container":         "#4C1D95",
-                        "on-tertiary":                "#FFFFFF",
-                        "on-tertiary-container":      "#DDD6FE",
-                        "tertiary-fixed":             "#EDE9FE",
-                        "tertiary-fixed-dim":         "#C4B5FD",
-                        "on-tertiary-fixed":          "#1E0A3C",
-                        "on-tertiary-fixed-variant":  "#4C1D95",
+                        /* ═══ COGNOS MONOCHROME DESIGN SYSTEM ═══ */
+                        "background":                 "var(--bg-body)",
+                        "surface":                    "var(--card-bg)",
+                        "surface-dim":                "var(--bg-base)",
+                        "surface-bright":             "var(--section-bg)",
+                        "surface-container-lowest":   "var(--bg-base)",
+                        "surface-container-low":      "var(--bg-frame)",
+                        "surface-container":          "var(--input-bg)",
+                        "surface-container-high":     "var(--input-border)",
+                        "surface-container-highest":  "var(--sidebar-border)",
+                        "surface-variant":            "var(--input-bg)",
+                        "surface-tint":               "var(--text-heading)",
+                        "on-background":              "var(--text-heading)",
+                        "on-surface":                 "var(--text-heading)",
+                        "on-surface-variant":         "var(--text-sub)",
+                        "inverse-surface":            "var(--text-heading)",
+                        "inverse-on-surface":         "var(--bg-base)",
+                        "outline":                    "var(--card-border)",
+                        "outline-variant":            "var(--sidebar-border)",
+                        /* Primary */
+                        "primary":                    "var(--btn-bg)",
+                        "on-primary":                 "var(--btn-text)",
+                        "primary-container":          "var(--card-bg)",
+                        "on-primary-container":       "var(--text-heading)",
+                        "primary-fixed":              "var(--btn-bg)",
+                        "primary-fixed-dim":          "var(--input-bg)",
+                        "on-primary-fixed":           "var(--btn-text)",
+                        "on-primary-fixed-variant":   "var(--text-muted)",
+                        "inverse-primary":            "var(--btn-text)",
+                        /* Secondary */
+                        "secondary":                  "var(--text-muted)",
+                        "on-secondary":               "var(--bg-base)",
+                        "secondary-container":        "var(--input-bg)",
+                        "on-secondary-container":     "var(--text-heading)",
                         /* Error */
-                        "error":                      "#FFB4AB",
-                        "on-error":                   "#690005",
+                        "error":                      "#FF6B6B",
+                        "on-error":                   "#FFFFFF",
                         "error-container":            "#93000A",
                         "on-error-container":         "#FFDAD6"
                     },
                     borderRadius: {
-                        "DEFAULT": "0.25rem",
-                        "lg": "0.5rem",
-                        "xl": "0.75rem",
+                        "DEFAULT": "0.65rem",
+                        "lg": "0.75rem",
+                        "xl": "1rem",
+                        "2xl": "1.5rem",
+                        "3xl": "1.875rem",
                         "full": "9999px"
                     },
                     spacing: {
@@ -120,15 +119,405 @@
             },
         }
     </script>
-    <style>
+<style>
+/* ══════════════════════════════════════════════
+   COGNOS MONOCHROME DESIGN TOKENS
+   Dark  → zyricon-mono - Copy.html reference
+   Light → zyricon-light-mono.html reference
+══════════════════════════════════════════════ */
+
+/* ── DARK MODE (default) ── */
+:root, html.dark {
+    --bg-base:      #000000;
+    --bg-body:      #1a1a1a;
+    --bg-frame:     #000000;
+    --bg-sidebar:   #0a0a0a;
+    --sidebar-border: #222222;
+    --frame-shadow: 0 32px 80px rgba(0,0,0,0.85), 0 0 0 1px #2a2a2a;
+    --text-heading: #ffffff;
+    --text-sub:     rgba(255,255,255,0.4);
+    --text-muted:   #666666;
+    --card-bg:      #1C1C1E;
+    --card-border:  rgba(255,255,255,0.15);
+    --input-bg:     rgba(255,255,255,0.07);
+    --input-border: #222222;
+    --input-text:   #e0e0e0;
+    --btn-bg:       #ffffff;
+    --btn-text:     #000000;
+    --nav-bg:       rgba(0,0,0,0.9);
+    --nav-border:   rgba(255,255,255,0.1);
+    --aside-bg-grad: linear-gradient(180deg, #1C1C1E 0%, #111111 100%);
+    --aside-border:  rgba(255,255,255,0.08);
+    --section-bg:    rgba(255,255,255,0.04);
+    --section-border: rgba(255,255,255,0.1);
+    --badge-bg:     rgba(255,255,255,0.14);
+    --badge-border: rgba(255,255,255,0.28);
+    --badge-text:   #FFFFFF;
+    --hero-bg:      #000000;
+    --center-bg:    #000000;
+    --topbar-bg:    rgba(0,0,0,0.3);
+    --chat-input-bg: #111111;
+    --upgrade-bg:   #111;
+    --upgrade-border: #2a2a2a;
+    --upgrade-btn-bg: #1a1a1a;
+    --upgrade-btn-border: #333;
+    --upgrade-btn-color: #888;
+    --new-chat-bg:  #1a1a1a;
+    --new-chat-border: #303030;
+    --new-chat-color: #e0e0e0;
+    --model-pill-bg: #111;
+    --model-pill-border: #2a2a2a;
+    --model-pill-color: #ddd;
+    --top-btn-bg:   #111;
+    --top-btn-border: #2a2a2a;
+    --top-btn-color: #777;
+    --feat-card-bg: #0d0d0d;
+    --feat-card-border: #1e1e1e;
+    --feat-card-color: #ddd;
+    --feat-card-sub: #444;
+    --toolbar-btn-bg: #000;
+    --toolbar-btn-border: #222;
+    --toolbar-btn-color: #555;
+    --send-btn-bg:  #ffffff;
+    --send-btn-color: #000;
+    --input-placeholder: #3a3a3a;
+}
+
+/* ── LIGHT MODE ── matches zyricon-light-mono.html exactly ── */
+html.light {
+    --bg-base:      #e4e4e4;
+    --bg-body:      #c8c8c8;
+    --bg-frame:     #f5f5f5;
+    --bg-sidebar:   #efefef;
+    --sidebar-border: #dddddd;
+    --frame-shadow: 0 32px 80px rgba(0,0,0,0.18), 0 0 0 1px #ddd;
+    --text-heading: #111111;
+    --text-sub:     #666666;
+    --text-muted:   #aaaaaa;
+    --card-bg:      #f5f5f5;
+    --card-border:  rgba(0,0,0,0.1);
+    --input-bg:     #ffffff;
+    --input-border: #d8d8d8;
+    --input-text:   #111111;
+    --btn-bg:       #111111;
+    --btn-text:     #ffffff;
+    --nav-bg:       rgba(245,245,245,0.96);
+    --nav-border:   #dddddd;
+    --aside-bg-grad: #efefef;
+    --aside-border:  #dddddd;
+    --section-bg:    #f5f5f5;
+    --section-border: #e0e0e0;
+    --badge-bg:     rgba(0,0,0,0.05);
+    --badge-border: rgba(0,0,0,0.15);
+    --badge-text:   #111111;
+    --hero-bg:      #f5f5f5;
+    --center-bg:    #f5f5f5;
+    --topbar-bg:    rgba(245,245,245,0.95);
+    --chat-input-bg: #f5f5f5;
+    --upgrade-bg:   #e8e8e8;
+    --upgrade-border: #d0d0d0;
+    --upgrade-btn-bg: #ffffff;
+    --upgrade-btn-border: #cccccc;
+    --upgrade-btn-color: #555555;
+    --new-chat-bg:  #e4e4e4;
+    --new-chat-border: #cccccc;
+    --new-chat-color: #222222;
+    --model-pill-bg: #eaeaea;
+    --model-pill-border: #d5d5d5;
+    --model-pill-color: #222222;
+    --top-btn-bg:   #eaeaea;
+    --top-btn-border: #d5d5d5;
+    --top-btn-color: #555555;
+    --feat-card-bg: #ffffff;
+    --feat-card-border: #e0e0e0;
+    --feat-card-color: #111111;
+    --feat-card-sub: #aaaaaa;
+    --toolbar-btn-bg: #f5f5f5;
+    --toolbar-btn-border: #dddddd;
+    --toolbar-btn-color: #888888;
+    --send-btn-bg:  #111111;
+    --send-btn-color: #ffffff;
+    --input-placeholder: #bbbbbb;
+}
+
+/* ── Body ── */
+body {
+    background-color: var(--bg-body) !important;
+    color: var(--text-heading) !important;
+    transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* ── Nav ── */
+nav {
+    background: var(--nav-bg) !important;
+    border-bottom: 1px solid var(--nav-border) !important;
+    backdrop-filter: blur(12px) !important;
+}
+
+/* ── Glass panel (center workspace) ── */
+.glass-panel {
+    background-color: var(--center-bg) !important;
+    border: 1px solid var(--card-border) !important;
+    box-shadow: none !important;
+    transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+/* ── Sidebar aside ── */
+.main-grid aside {
+    background: var(--aside-bg-grad) !important;
+    border-right: 1px solid var(--sidebar-border) !important;
+    transition: background 0.35s ease, border-color 0.35s ease;
+}
+
+/* ── Sidebar section cards ── */
+html.light .sidebar-section {
+    background: var(--section-bg);
+    border-color: var(--section-border);
+}
+html.light .sidebar-section:hover { border-color: rgba(0,0,0,0.18); }
+html.light .sidebar-section-header { border-bottom-color: rgba(0,0,0,0.07); }
+html.light .sidebar-label { color: #aaaaaa; }
+
+/* ── Scrollbar ── */
+html.light ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.12); }
+html.light ::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.3); }
+html.light .sidebar-glow { display: none; }
+
+/* ── Sidebar buttons ── */
+html.light .sidebar-btn { color: rgba(0,0,0,0.4); }
+html.light .sidebar-btn:hover { background: rgba(0,0,0,0.07); color: #111111; }
+
+/* ── Context stat ── */
+html.light .ctx-stat {
+    background: rgba(0,0,0,0.04);
+    border-color: rgba(0,0,0,0.08);
+}
+
+/* ── Drop zone ── */
+html.light .drop-zone { border-color: rgba(0,0,0,0.12); background: rgba(0,0,0,0.02); }
+html.light .drop-zone:hover { border-color: rgba(0,0,0,0.3); background: rgba(0,0,0,0.04); }
+
+/* ── Nav tabs ── */
+html.light .tab-active { color: #111111 !important; border-bottom-color: #111111 !important; }
+html.light nav button:not(.tab-active) { color: rgba(0,0,0,0.4) !important; }
+html.light nav button:not(.tab-active):hover { color: #111111 !important; }
+
+/* ── Starter question cards ── */
+html.light .starter-q-card {
+    background: rgba(255,255,255,0.85) !important;
+    border-color: rgba(0,0,0,0.1) !important;
+    color: #111111 !important;
+}
+html.light .starter-q-card:hover {
+    background: rgba(255,255,255,0.98) !important;
+    border-color: rgba(0,0,0,0.2) !important;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.07) !important;
+}
+
+/* ── Chat bubbles ── */
+html.light .msg-ai-bubble {
+    background: #FFFFFF;
+    border-color: rgba(0,0,0,0.1);
+    border-left-color: rgba(0,0,0,0.4);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    color: #111111;
+}
+html.light .msg-user-bubble {
+    background: rgba(0,0,0,0.04);
+    border-color: rgba(0,0,0,0.1);
+    color: #111111;
+}
+
+/* ── Empty / hero state ── */
+html.light .empty-state-bg { opacity: 0.07 !important; mix-blend-mode: multiply !important; }
+html.light .empty-state h3 { color: #111111 !important; text-shadow: none !important; }
+html.light .empty-state p { color: #6E6E6E !important; }
+html.light .empty-state-icon {
+    background: rgba(0,0,0,0.06) !important;
+    border-color: rgba(0,0,0,0.12) !important;
+    color: #111111 !important;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06) !important;
+}
+
+/* ── Right drawer ── */
+html.light .right-drawer {
+    background-color: #F5F5F5;
+    border-left-color: rgba(0,0,0,0.1);
+}
+html.light .sharp-panel {
+    background-color: #FFFFFF;
+    border-color: rgba(0,0,0,0.1);
+}
+
+/* ── Doc page ── */
+html.light .doc-page {
+    background-color: #FFFFFF;
+    border-color: rgba(0,0,0,0.1);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    color: #111111;
+}
+html.light .doc-divider {
+    background: linear-gradient(to right, transparent, rgba(0,0,0,0.1), transparent);
+}
+html.light .timeline-line { background: rgba(0,0,0,0.1); }
+
+/* ── History items ── */
+html.light .history-item:hover { background: rgba(0,0,0,0.05); }
+html.light .history-item::before { background: rgba(0,0,0,0.5); }
+
+/* ── File items ── */
+html.light .file-item { background: rgba(0,0,0,0.03); border-color: rgba(0,0,0,0.08); }
+html.light .file-item:hover { background: rgba(0,0,0,0.06); border-color: rgba(0,0,0,0.2); }
+
+/* ── Sidebar selects ── */
+html.light .sidebar-select {
+    background-color: rgba(0,0,0,0.04);
+    color: #111111;
+    border-color: rgba(0,0,0,0.15);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23444' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+}
+
+/* ── Hover lift ── */
+html.light .hover-lift:hover {
+    box-shadow: 0 8px 28px rgba(0,0,0,0.1);
+    border-color: rgba(0,0,0,0.2) !important;
+}
+
+/* ── Vault count badge (light) ── */
+html.light #vault-count-badge {
+    color: #111111 !important;
+    background: rgba(0,0,0,0.08) !important;
+    border-color: rgba(0,0,0,0.15) !important;
+}
+
+/* ── Profile card light ── */
+html.light #sidebar-profile-name { color: #111111 !important; }
+html.light #sidebar-profile-title { color: rgba(0,0,0,0.45) !important; }
+
+/* ── Chat header topbar light ── */
+html.light .glass-panel > div[style*='rgba(0,0,0,0.3)'] {
+    background: rgba(245,245,245,0.95) !important;
+}
+
+/* ── INPUT BOX ── */
+.input-box {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    padding: 6px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    transition: border-color 0.2s, background 0.2s;
+}
+.input-box:focus-within {
+    border-color: #555;
+    background: rgba(255,255,255,0.1);
+}
+html.light .input-box {
+    background: #ffffff;
+    border-color: #d8d8d8;
+}
+html.light .input-box:focus-within {
+    border-color: #aaaaaa;
+    background: #ffffff;
+}
+.input-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px;
+    margin-top: 4px;
+}
+.toolbar-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--toolbar-btn-border);
+    background: var(--toolbar-btn-bg);
+    color: var(--toolbar-btn-color);
+    font-size: 10.5px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+}
+.toolbar-btn:hover {
+    background: var(--input-bg);
+    color: var(--text-heading);
+}
+.toolbar-btn svg { width: 12px; height: 12px; }
+.toolbar-right { display: flex; align-items: center; gap: 8px; }
+.mic-btn, .send-btn {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    border: none; cursor: pointer; transition: transform 0.2s, opacity 0.2s;
+}
+.mic-btn {
+    background: var(--model-pill-bg);
+    border: 1px solid var(--model-pill-border);
+    color: var(--toolbar-btn-color);
+}
+.mic-btn:hover { opacity: 0.8; }
+.mic-btn svg { width: 14px; height: 14px; }
+.send-btn {
+    background: var(--send-btn-bg);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+html.light .send-btn { box-shadow: 0 2px 10px rgba(0,0,0,0.12); }
+.send-btn:hover { transform: scale(1.05); }
+.send-btn svg { width: 13px; height: 13px; stroke: var(--send-btn-color) !important; }
+
+/* ── HERO AND ORB ── */
+.hero { display: flex; flex-direction: column; align-items: center; padding-top: 6vh; text-align: center; }
+.hero-title { font-size: clamp(24px, 3vw, 36px); font-weight: 500; letter-spacing: -0.02em; margin-bottom: 28px; color: var(--text-heading); }
+.orb-container { width: 88px; height: 88px; position: relative; margin-bottom: 16px; animation: float 6s ease-in-out infinite; }
+.orb-glow {
+    position: absolute; top: 50%; left: 50%; width: 150px; height: 150px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.04) 45%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none; z-index: 0;
+}
+html.light .orb-glow { background: radial-gradient(circle, rgba(0,0,0,0.07) 0%, rgba(0,0,0,0.02) 45%, transparent 70%); }
+.orb-svg {
+    position: relative; z-index: 1; width: 100%; height: 100%;
+    filter: drop-shadow(0 0 16px rgba(255,255,255,0.25)) drop-shadow(0 4px 24px rgba(0,0,0,0.8));
+}
+.orb-svg-light { display: none; }
+html.light .orb-svg-light { display: block; filter: drop-shadow(0 4px 18px rgba(0,0,0,0.18)) drop-shadow(0 1px 4px rgba(0,0,0,0.12)); }
+html.light .orb-svg-dark { display: none; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+.quick-tabs { display: flex; align-items: center; gap: 7px; margin-bottom: 32px; flex-wrap: wrap; justify-content: center; }
+.qtab {
+    display: flex; align-items: center; gap: 5px;
+    padding: 5px 13px; border-radius: 20px;
+    background: var(--model-pill-bg);
+    border: 1px solid var(--model-pill-border);
+    color: var(--top-btn-color);
+    font-size: 11px; font-weight: 500;
+    cursor: pointer; font-family: inherit;
+    transition: all 0.2s;
+}
+.qtab:hover { background: var(--input-bg); color: var(--text-heading); border-color: var(--text-heading); transform: none; }
+.qtab svg { width: 13px; height: 13px; }
+
         /* ═══════════════════════════════════════════════════
-           ZYRICON DESIGN SYSTEM — Cognos Workspace v2
+           COGNOS MONOCHROME DESIGN SYSTEM — Workspace v3
         ═══════════════════════════════════════════════════ */
         html { height: 100%; margin: 0; padding: 0; overflow: hidden; }
 
+        /* ── Dark Mode Base ── */
         body {
-            background-color: #0D0A14;
-            color: #E8DFEE;
+            background-color: #111111;
+            color: #F5F5F5;
             margin: 0; padding: 0;
             padding-top: 72px;
             display: grid;
@@ -153,66 +542,64 @@
         /* ── Scrollbar ── */
         ::-webkit-scrollbar { width: 4px; height: 4px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.3); border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(168,85,247,0.55); }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.4); }
 
-        /* ── Glass Panel ── */
+        /* ── Main Center Panel ── */
         .glass-panel {
-            background-color: rgba(26,22,40,0.95);
-            border: 1px solid rgba(42,36,64,0.8);
-            border-radius: 14px;
-            box-shadow:
-                0 0 0 1px rgba(255,255,255,0.03) inset,
-                0 4px 20px rgba(0,0,0,0.3);
+            background-color: #1C1C1E;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
             backdrop-filter: blur(12px);
             transition: background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
         }
 
         /* ── Sidebar Section Cards ── */
         .sidebar-section {
-            background: rgba(255,255,255,0.028);
-            border: 1px solid rgba(124,58,237,0.1);
-            border-radius: 12px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 14px;
             padding: 14px 14px 12px;
             display: flex;
             flex-direction: column;
             gap: 10px;
             transition: border-color 0.3s ease;
         }
-        .sidebar-section:hover { border-color: rgba(124,58,237,0.2); }
+        .sidebar-section:hover { border-color: rgba(255,255,255,0.22); }
         .sidebar-section-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
             padding-bottom: 8px;
-            border-bottom: 1px solid rgba(124,58,237,0.1);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
         }
         .sidebar-label {
             font-size: 10px;
             font-weight: 700;
             letter-spacing: 0.1em;
             text-transform: uppercase;
-            color: rgba(210,187,255,0.6);
+            color: rgba(255,255,255,0.5);
         }
 
         /* ── Sharp panel for drawer ── */
         .sharp-panel {
-            background-color: #13101C;
-            border: 1px solid #2A2440;
+            background-color: #1C1C1E;
+            border: 1px solid rgba(255,255,255,0.15);
             border-radius: 0;
             box-shadow: 0 2px 12px rgba(0,0,0,0.35);
             transition: background-color 0.4s ease, border-color 0.4s ease;
         }
         html.light .sharp-panel {
-            background-color: #F8F5FF;
-            border-color: #DDD6FE;
+            background-color: #FFFFFF;
+            border-color: rgba(0,0,0,0.1);
         }
 
         /* ── Right Drawer ── */
         .right-drawer-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(13,10,20,0.65);
+            background: rgba(0,0,0,0.5);
             backdrop-filter: blur(4px);
             z-index: 45;
             opacity: 0;
@@ -229,28 +616,28 @@
             transform: translateX(100%);
             transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
             overflow-y: auto;
-            background-color: #100D1A;
-            border-left: 1px solid #2A2440;
+            background-color: #1C1C1E;
+            border-left: 1px solid rgba(255,255,255,0.15);
             display: flex;
             flex-direction: column;
             gap: 0;
         }
         .right-drawer.open { transform: translateX(0); }
         html.light .right-drawer {
-            background-color: #F8F5FF;
-            border-left-color: #DDD6FE;
+            background-color: #F8F8F8;
+            border-left-color: rgba(0,0,0,0.1);
         }
 
-        /* ── Purple Active Glow ── */
+        /* ── Active Glow ── */
         .glow-active {
-            box-shadow: 0 0 14px rgba(124,58,237,0.28);
-            border-color: rgba(124,58,237,0.55) !important;
+            box-shadow: 0 0 14px rgba(255,255,255,0.12);
+            border-color: rgba(255,255,255,0.45) !important;
         }
 
         /* ── Input Focus Glow ── */
         .input-glow:focus-within {
-            border-color: rgba(168,85,247,0.5) !important;
-            box-shadow: 0 0 0 3px rgba(124,58,237,0.12);
+            border-color: rgba(255,255,255,0.4) !important;
+            box-shadow: 0 0 0 3px rgba(255,255,255,0.07);
         }
 
         /* ── Micro animations ── */
@@ -258,29 +645,35 @@
         .hover-lift:hover {
             transform: translateY(-2px);
             box-shadow: 0 8px 28px rgba(0,0,0,0.4);
-            border-color: rgba(124,58,237,0.4) !important;
+            border-color: rgba(255,255,255,0.3) !important;
         }
 
         /* ── Sidebar custom select ── */
         .sidebar-select {
             width: 100%;
-            background: rgba(13,10,20,0.6);
-            border: 1px solid rgba(124,58,237,0.15);
-            border-radius: 8px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 10px;
             padding: 9px 14px;
             font-size: 13px;
-            color: #E8DFEE;
+            color: #F5F5F5;
             outline: none;
             transition: border-color 0.2s, box-shadow 0.2s;
             appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239B97B8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23999' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
             background-repeat: no-repeat;
             background-position: right 12px center;
             padding-right: 32px;
             cursor: pointer;
         }
-        .sidebar-select:focus { border-color: rgba(168,85,247,0.4); box-shadow: 0 0 0 3px rgba(124,58,237,0.1); }
-        html.light .sidebar-select { background-color: rgba(248,245,255,0.9); color: #1E0A3C; border-color: #DDD6FE; }
+        .sidebar-select:focus { border-color: rgba(255,255,255,0.35); box-shadow: 0 0 0 3px rgba(255,255,255,0.06); }
+        html.light .sidebar-select {
+            background-color: rgba(0,0,0,0.04);
+            color: #111111;
+            border-color: rgba(0,0,0,0.15);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23444' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+        }
+        html.light .sidebar-select:focus { border-color: rgba(0,0,0,0.35); box-shadow: 0 0 0 3px rgba(0,0,0,0.06); }
 
         /* ── File Item ── */
         .file-item {
@@ -290,17 +683,17 @@
             padding: 9px 10px;
             border-radius: 10px;
             background: rgba(255,255,255,0.03);
-            border: 1px solid rgba(124,58,237,0.08);
+            border: 1px solid rgba(255,255,255,0.08);
             transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
             cursor: default;
         }
         .file-item:hover {
-            background: rgba(124,58,237,0.08);
-            border-color: rgba(168,85,247,0.25);
+            background: rgba(255,255,255,0.07);
+            border-color: rgba(255,255,255,0.22);
             transform: translateX(2px);
         }
-        html.light .file-item { background: rgba(124,58,237,0.04); border-color: #DDD6FE; }
-        html.light .file-item:hover { background: rgba(124,58,237,0.08); border-color: rgba(124,58,237,0.3); }
+        html.light .file-item { background: rgba(0,0,0,0.03); border-color: rgba(0,0,0,0.08); }
+        html.light .file-item:hover { background: rgba(0,0,0,0.06); border-color: rgba(0,0,0,0.2); }
 
         /* ── History Item ── */
         .history-item {
@@ -311,42 +704,65 @@
             cursor: pointer;
             transition: background 0.18s ease;
             gap: 8px;
+            position: relative;
+            overflow: hidden;
         }
-        .history-item:hover { background: rgba(124,58,237,0.1); }
-        html.light .history-item:hover { background: rgba(124,58,237,0.08); }
+        .history-item::before {
+            content: '';
+            position: absolute; left: 0; top: 0; bottom: 0;
+            width: 2px;
+            background: rgba(255,255,255,0.6);
+            transform: scaleY(0);
+            transform-origin: bottom;
+            transition: transform 0.2s ease;
+            border-radius: 2px;
+        }
+        .history-item:hover { background: rgba(255,255,255,0.07); }
+        .history-item:hover::before { transform: scaleY(1); }
+        html.light .history-item:hover { background: rgba(0,0,0,0.05); }
+        html.light .history-item::before { background: rgba(0,0,0,0.5); }
 
-        /* ══════════════════════════════════════
-           CHAT BUBBLE STYLES (Gemini-inspired)
-        ══════════════════════════════════════ */
+        /* ══════════════════════════════════════════════════════
+           CHAT BUBBLE STYLES — Screen 1-6 Monochrome Card Style
+        ══════════════════════════════════════════════════════ */
+
+        /* USER bubble: subtle white glass card */
         .msg-user-bubble {
             max-width: 82%;
-            background: linear-gradient(135deg, rgba(124,58,237,0.18), rgba(168,85,247,0.12));
-            border: 1px solid rgba(124,58,237,0.28);
-            border-radius: 20px 20px 4px 20px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 18px 18px 4px 18px;
             padding: 12px 16px;
             position: relative;
             animation: bubbleIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
         }
+
+        /* AI bubble: dark card with left accent bar — matches Screen 4 style */
         .msg-ai-bubble {
             max-width: 88%;
-            background: rgba(26,22,40,0.9);
-            border: 1px solid rgba(42,36,64,0.9);
-            border-left: 2.5px solid rgba(124,58,237,0.5);
-            border-radius: 4px 20px 20px 20px;
+            background: #2C2C2E;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-left: 3px solid rgba(255,255,255,0.5);
+            border-radius: 4px 18px 18px 18px;
             padding: 14px 16px;
             position: relative;
             animation: bubbleIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
         }
+
+        /* Light mode bubbles — clean white cards with subtle borders */
         html.light .msg-ai-bubble {
             background: #FFFFFF;
-            border-color: #DDD6FE;
-            border-left-color: rgba(124,58,237,0.4);
-            box-shadow: 0 2px 12px rgba(124,58,237,0.06);
+            border-color: rgba(0,0,0,0.1);
+            border-left-color: rgba(0,0,0,0.4);
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            color: #111111;
         }
         html.light .msg-user-bubble {
-            background: linear-gradient(135deg, rgba(124,58,237,0.12), rgba(168,85,247,0.08));
-            border-color: rgba(124,58,237,0.25);
+            background: rgba(0,0,0,0.04);
+            border-color: rgba(0,0,0,0.1);
+            color: #111111;
         }
+
         @keyframes bubbleIn {
             from { opacity: 0; transform: translateY(10px) scale(0.97); }
             to   { opacity: 1; transform: translateY(0) scale(1); }
@@ -361,53 +777,31 @@
         .animate-fadeup-d3 { animation: fadeSlideUp 0.4s 0.15s cubic-bezier(0.16,1,0.3,1) both; }
         .animate-fadeup-d4 { animation: fadeSlideUp 0.4s 0.2s cubic-bezier(0.16,1,0.3,1) both; }
 
-        /* ── Light Mode ── */
-        html.light body { background-color: #F0EBFF; color: #1E0A3C; }
-        html.light .glass-panel {
-            background-color: rgba(255,255,255,0.97);
-            border-color: #DDD6FE;
-            box-shadow: 0 4px 20px rgba(124,58,237,0.07);
-        }
-        html.light .sidebar-section { background: rgba(124,58,237,0.04); border-color: rgba(124,58,237,0.12); }
-        html.light .sidebar-section:hover { border-color: rgba(124,58,237,0.25); }
-        html.light .sidebar-label { color: rgba(124,58,237,0.7); }
-        html.light nav { background: rgba(255,255,255,0.95) !important; border-color: #DDD6FE !important; }
-        html.light ::-webkit-scrollbar-thumb { background: #DDD6FE; }
-        html.light ::-webkit-scrollbar-thumb:hover { background: rgba(124,58,237,0.35); }
-        html.light aside { background: linear-gradient(180deg, #F8F5FF 0%, #EDE9FF 100%) !important; border-color: #DDD6FE !important; }
-        html.light .sidebar-glow { background: radial-gradient(circle, rgba(124,58,237,0.06) 0%, transparent 70%); }
-        
-        /* Light mode chat empty state fixes */
-        html.light .empty-state-bg { opacity: 0.15 !important; mix-blend-mode: multiply !important; }
-        html.light .empty-state h3 { color: #1E0A3C !important; text-shadow: none !important; }
-        html.light .empty-state p { color: #5B4E7A !important; }
-        html.light .empty-state-icon { background: rgba(124,58,237,0.1) !important; border-color: rgba(124,58,237,0.2) !important; color: #7C3AED !important; }
+        /* ── Light mode overrides are handled by design tokens above ── */
 
         /* ── Document Synthesis Page ── */
         .doc-page {
-            background-color: #1A1628;
-            border: 1px solid #2A2440;
-            box-shadow:
-                0 0 0 1px rgba(255,255,255,0.03) inset,
-                0 10px 40px rgba(0,0,0,0.5);
-            border-radius: 16px;
+            background-color: #2C2C2E;
+            border: 1px solid rgba(255,255,255,0.15);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+            border-radius: 20px;
             padding: 40px;
             position: relative;
             transition: background-color 0.4s ease;
         }
         html.light .doc-page {
             background-color: #FFFFFF;
-            border-color: #DDD6FE;
-            box-shadow: 0 10px 40px rgba(124,58,237,0.06);
-            color: #1E0A3C;
+            border-color: rgba(0,0,0,0.1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+            color: #111111;
         }
         .doc-divider {
             height: 1px;
-            background: linear-gradient(to right, transparent, #2A2440, transparent);
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.18), transparent);
             margin: 24px 0;
         }
         html.light .doc-divider {
-            background: linear-gradient(to right, transparent, #DDD6FE, transparent);
+            background: linear-gradient(to right, transparent, rgba(0,0,0,0.1), transparent);
         }
 
         /* ── Timeline ── */
@@ -415,27 +809,23 @@
             position: absolute;
             left: 20px; top: 16px; bottom: 16px;
             width: 2px;
-            background: #2A2440;
+            background: rgba(255,255,255,0.15);
             z-index: 0;
-            opacity: 0.6;
         }
-        html.light .timeline-line { background: #DDD6FE; }
+        html.light .timeline-line { background: rgba(0,0,0,0.1); }
 
         /* ── Nav tab active state ── */
         .tab-active {
-            color: #D2BBFF !important;
-            border-bottom-color: #7C3AED !important;
+            color: #FFFFFF !important;
+            border-bottom-color: #FFFFFF !important;
         }
-        html.light .tab-active { color: #7C3AED !important; border-bottom-color: #7C3AED !important; }
-        html.light nav button:not(.tab-active) { color: rgba(30,10,60,0.55) !important; }
-        html.light nav button:not(.tab-active):hover { color: #7C3AED !important; }
 
         /* ── Sidebar ambient glow ── */
         .sidebar-glow {
             position: absolute;
             top: 20%; left: -80px;
             width: 240px; height: 240px;
-            background: radial-gradient(circle, rgba(124,58,237,0.06) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(255,255,255,0.03) 0%, transparent 70%);
             border-radius: 50%;
             pointer-events: none;
             z-index: 0;
@@ -443,8 +833,8 @@
 
         /* ── Drop Zone ── */
         .drop-zone {
-            border: 1.5px dashed rgba(124,58,237,0.25);
-            border-radius: 10px;
+            border: 1.5px dashed rgba(255,255,255,0.18);
+            border-radius: 12px;
             padding: 14px 10px;
             text-align: center;
             cursor: pointer;
@@ -453,47 +843,36 @@
             flex-direction: column;
             align-items: center;
             gap: 3px;
-            background: rgba(124,58,237,0.03);
+            background: rgba(255,255,255,0.02);
         }
         .drop-zone:hover {
-            border-color: rgba(168,85,247,0.55);
-            background: rgba(124,58,237,0.08);
+            border-color: rgba(255,255,255,0.45);
+            background: rgba(255,255,255,0.06);
             transform: scale(1.01);
         }
-        html.light .drop-zone { border-color: rgba(124,58,237,0.2); background: rgba(124,58,237,0.02); }
-        html.light .drop-zone:hover { border-color: rgba(124,58,237,0.45); background: rgba(124,58,237,0.06); }
+        html.light .drop-zone { border-color: rgba(0,0,0,0.15); background: rgba(0,0,0,0.02); }
+        html.light .drop-zone:hover { border-color: rgba(0,0,0,0.3); background: rgba(0,0,0,0.06); }
 
-        /* ── History Item polish ── */
-        .history-item { position: relative; overflow: hidden; }
-        .history-item::before {
-            content: '';
-            position: absolute; left: 0; top: 0; bottom: 0;
-            width: 2px;
-            background: linear-gradient(to bottom, #7C3AED, #A855F7);
-            transform: scaleY(0);
-            transform-origin: bottom;
-            transition: transform 0.2s ease;
-            border-radius: 2px;
-        }
-        .history-item:hover::before { transform: scaleY(1); }
-
-        /* ── Sidebar ripple effect on buttons ── */
+        /* ── Sidebar ripple buttons ── */
         .sidebar-btn {
             position: relative; overflow: hidden;
             transition: color 0.18s ease, background 0.18s ease;
             border-radius: 8px; padding: 4px;
+            color: rgba(255,255,255,0.5);
         }
-        .sidebar-btn:hover { background: rgba(124,58,237,0.12); color: #A855F7; }
+        .sidebar-btn:hover { background: rgba(255,255,255,0.1); color: #FFFFFF; }
+        html.light .sidebar-btn { color: rgba(0,0,0,0.5); }
+        html.light .sidebar-btn:hover { background: rgba(0,0,0,0.08); color: #111111; }
 
         /* ── Context Index compact ── */
         .ctx-stat {
             display: flex; align-items: center; justify-content: space-between;
             padding: 8px 10px;
             border-radius: 8px;
-            background: rgba(124,58,237,0.07);
-            border: 1px solid rgba(124,58,237,0.15);
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
         }
-        html.light .ctx-stat { background: rgba(124,58,237,0.05); border-color: rgba(124,58,237,0.18); }
+        html.light .ctx-stat { background: rgba(0,0,0,0.03); border-color: rgba(0,0,0,0.08); }
 
         /* ── Empty state welcome ── */
         .empty-state {
@@ -506,558 +885,599 @@
             text-align: center;
             padding: 32px;
         }
+        /* Icon: Square rounded card — matches Screen 1-6 pattern */
         .empty-state-icon {
             width: 72px; height: 72px;
-            border-radius: 50%;
-            background: rgba(124,58,237,0.1);
-            border: 1.5px solid rgba(124,58,237,0.2);
+            border-radius: 18px;
+            background: #2C2C2E;
+            border: 1px solid rgba(255,255,255,0.18);
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 0 28px rgba(124,58,237,0.15);
+            box-shadow: 0 4px 24px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.05) inset;
             animation: iconPulse 3s ease-in-out infinite;
         }
         @keyframes iconPulse {
-            0%, 100% { box-shadow: 0 0 20px rgba(124,58,237,0.12); }
-            50%       { box-shadow: 0 0 40px rgba(168,85,247,0.25); }
+            0%, 100% { box-shadow: 0 4px 24px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.05) inset; }
+            50%       { box-shadow: 0 8px 32px rgba(0,0,0,0.45), 0 0 24px rgba(255,255,255,0.06), 0 0 0 1px rgba(255,255,255,0.08) inset; }
         }
     </style>
 </head>
 <body class="font-body-md text-body-md antialiased">
-
-    <!-- Top Navigation Bar -->
-    <nav class="fixed top-0 left-0 right-0 bg-[#0D0A14]/90 backdrop-blur-xl border-b border-[#2A2440] z-50 transition-all duration-300" style="box-shadow: 0 1px 0 rgba(168,85,247,0.08)">
-        <div class="max-w-[1440px] mx-auto flex justify-between items-center px-lg py-sm w-full">
-            <div class="flex items-center gap-md">
-                <!-- Zyricon Brand Mark -->
-                <div class="w-8 h-8 rounded-full bg-[#1C1830] flex items-center justify-center border border-[#2E2A4A]" style="box-shadow: 0 0 12px rgba(124,58,237,0.25)">
-                    <svg viewBox="0 0 14 14" fill="none" width="14" height="14">
-                        <circle cx="7" cy="7" r="5" stroke="#7C5CBF" stroke-width="1.2"/>
-                        <circle cx="7" cy="7" r="2.2" fill="#A855F7"/>
-                        <circle cx="7" cy="7" r="1" fill="rgba(255,255,255,0.6)"/>
-                    </svg>
+<!-- Top Navigation Bar -->
+<nav class="fixed top-0 left-0 right-0 bg-surface-dim/90 backdrop-blur-xl border-b border-outline-variant z-50 transition-all duration-300">
+<div class="max-w-[1440px] mx-auto flex justify-between items-center px-lg py-sm w-full">
+<div class="flex items-center gap-md">
+<!-- Zyricon Brand Mark -->
+<div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center border border-outline-variant">
+<svg fill="none" height="14" viewbox="0 0 14 14" width="14">
+<circle cx="7" cy="7" r="5" stroke="rgba(255,255,255,0.35)" stroke-width="1.2"></circle>
+<circle cx="7" cy="7" fill="#FFFFFF" r="2.2"></circle>
+<circle cx="7" cy="7" fill="rgba(255,255,255,0.6)" r="1"></circle>
+</svg>
+</div>
+<span class="font-headline-md text-headline-md font-bold text-on-surface">Cognos <span class="text-xs bg-primary-container/20 border border-primary-container/30 text-primary px-2 py-0.5 rounded-full uppercase tracking-widest font-semibold">Workspace</span></span>
+<!-- Navigation Tabs -->
+<div class="hidden md:flex gap-lg ml-xl border-l border-outline-variant pl-xl">
+<button class="text-primary border-b-2 border-primary-container pb-1 font-label-md text-label-md py-xs focus:outline-none transition-all" id="tab-chat-btn" onclick="switchTab('chat')">Chat Workspace</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors pb-xs font-label-md text-label-md focus:outline-none" id="tab-analyst-btn" onclick="switchTab('analyst')">Data Analyst</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors pb-xs font-label-md text-label-md focus:outline-none" id="tab-summary-btn" onclick="switchTab('summary')">Executive Summary</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors pb-xs font-label-md text-label-md focus:outline-none" id="tab-vaults-mgr-btn" onclick="switchTab('vaults-mgr')">Vaults Manager</button>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<!-- Connection Status -->
+<div class="flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium border transition-all" id="status-badge">
+<span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span> Check status...
                 </div>
-                <span class="font-headline-md text-headline-md font-bold text-on-surface">Cognos <span class="text-xs bg-primary-container/20 border border-primary-container/30 text-primary px-2 py-0.5 rounded-full uppercase tracking-widest font-semibold">Workspace</span></span>
-                
-                <!-- Navigation Tabs -->
-                <div class="hidden md:flex gap-lg ml-xl border-l border-outline-variant pl-xl">
-                    <button onclick="switchTab('chat')" id="tab-chat-btn" class="text-primary border-b-2 border-primary-container pb-1 font-label-md text-label-md py-xs focus:outline-none transition-all">Chat Workspace</button>
-                    <button onclick="switchTab('analyst')" id="tab-analyst-btn" class="text-on-surface-variant hover:text-primary transition-colors pb-xs font-label-md text-label-md focus:outline-none">Data Analyst</button>
-                    <button onclick="switchTab('summary')" id="tab-summary-btn" class="text-on-surface-variant hover:text-primary transition-colors pb-xs font-label-md text-label-md focus:outline-none">Executive Summary</button>
-                    <button onclick="switchTab('vaults-mgr')" id="tab-vaults-mgr-btn" class="text-on-surface-variant hover:text-primary transition-colors pb-xs font-label-md text-label-md focus:outline-none">Vaults Manager</button>
-                </div>
-            </div>
-            
-            <div class="flex items-center gap-md">
-                <!-- Connection Status -->
-                <div id="status-badge" class="flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium border transition-all">
-                    <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span> Check status...
-                </div>
-
-                <!-- Dark/Light Theme Toggle -->
-                <button onclick="toggleTheme()" class="text-on-surface-variant hover:text-primary transition-colors p-sm rounded-full hover:bg-surface-variant active:scale-95 duration-200">
-                    <span id="theme-icon" class="material-symbols-outlined">light_mode</span>
-                </button>
-
-                <!-- Right Drawer Toggle Button -->
-                <button onclick="toggleRightDrawer()" id="drawer-toggle-btn" class="text-on-surface-variant hover:text-primary transition-colors p-sm rounded-full hover:bg-surface-variant active:scale-95 duration-200" title="Toggle Panels">
-                    <span class="material-symbols-outlined">right_panel_open</span>
-                </button>
-
-                <!-- Reset Button -->
-                <button onclick="resetSession()" class="text-on-surface-variant hover:text-error transition-colors p-sm rounded-full hover:bg-surface-variant active:scale-95 duration-200" title="Reset Session">
-                    <span class="material-symbols-outlined">refresh</span>
-                </button>
-            </div>
-        </div>
-    </nav>
-
-    <!-- Main Content Grid -->
-    <div class="main-grid">
-
-        
-        <!-- ==================== LEFT SIDEBAR ==================== -->
-        <aside class="shrink-0 overflow-y-auto flex flex-col gap-2.5 h-full select-none relative" style="background: linear-gradient(180deg, #100D1C 0%, #0A0812 100%); border-right: 1px solid rgba(42,36,64,0.8); width: 286px; padding: 8px 10px 12px;">
-            <div class="sidebar-glow"></div>
-
-            <!-- ── Active Vault ── -->
-            <div class="sidebar-section animate-fadeup" style="position:relative; z-index:1;">
-                <div class="sidebar-section-header">
-                    <div class="flex items-center gap-2">
-                        <span class="material-symbols-outlined text-[14px]" style="color: rgba(168,85,247,0.75);">folder_special</span>
-                        <span class="sidebar-label">Active Vault</span>
-                    </div>
-                    <div class="flex gap-0.5">
-                        <button onclick="createNewVaultPrompt()" class="sidebar-btn" title="New Vault">
-                            <span class="material-symbols-outlined" style="font-size:15px;">add_box</span>
-                        </button>
-                        <button onclick="deleteActiveVaultConfirm()" class="sidebar-btn hover:!text-red-400" title="Delete Vault">
-                            <span class="material-symbols-outlined" style="font-size:15px;">delete_forever</span>
-                        </button>
-                    </div>
-                </div>
-                <select id="active-vault-select" onchange="switchActiveVault()" class="sidebar-select">
-                    <option value="default">default</option>
-                </select>
-            </div>
-
-            <!-- ── Workspace Focus ── -->
-            <div class="sidebar-section animate-fadeup-d1" style="position:relative; z-index:1;">
-                <div class="sidebar-section-header">
-                    <div class="flex items-center gap-2">
-                        <span class="material-symbols-outlined text-[14px]" style="color: rgba(168,85,247,0.75);">filter_alt</span>
-                        <span class="sidebar-label">Workspace Focus</span>
-                    </div>
-                </div>
-                <select id="focus-file-select" onchange="updateFocusUI()" class="sidebar-select">
-                    <option value="Auto">Auto — All Files / RAG</option>
-                </select>
-                <div id="focus-preview-area">
-                    <!-- Javascript fills dynamically -->
-                </div>
-            </div>
-
-            <!-- ── Context Index (Upload only — files shown in Focus above) ── -->
-            <div class="sidebar-section animate-fadeup-d2" style="position:relative; z-index:1; flex-shrink:0;">
-                <div class="sidebar-section-header">
-                    <div class="flex items-center gap-2">
-                        <span class="material-symbols-outlined text-[14px]" style="color: rgba(168,85,247,0.75);">database</span>
-                        <span class="sidebar-label">Context Index</span>
-                    </div>
-                    <span id="vault-count-badge" style="font-size:10px;font-weight:700;color:#A855F7;background:rgba(124,58,237,0.14);border:1px solid rgba(124,58,237,0.28);padding:2px 9px;border-radius:20px;transition:all 0.3s ease;">0 Files</span>
-                </div>
-
-                <!-- Indexed file stat row -->
-                <div id="ctx-indexed-stat" class="ctx-stat">
-                    <div style="display:flex;align-items:center;gap:6px;">
-                        <span class="material-symbols-outlined" style="font-size:14px;color:rgba(168,85,247,0.65);">layers</span>
-                        <span style="font-size:11px;color:rgba(210,187,255,0.7);">Indexed vectors</span>
-                    </div>
-                    <span id="ctx-indexed-val" style="font-size:11px;font-weight:700;color:#A855F7;">—</span>
-                </div>
-
-                <!-- Compact drop zone -->
-                <div id="drop-zone" onclick="triggerFileInput()" class="drop-zone">
-                    <span class="material-symbols-outlined" style="font-size:24px;color:rgba(168,85,247,0.65);">cloud_upload</span>
-                    <span style="font-size:11.5px;font-weight:600;color:#E8DFEE;">Click or drag to upload</span>
-                    <span style="font-size:9.5px;color:rgba(155,151,184,0.6);">PDF · TXT · CSV · XLS · Images</span>
-                    <input type="file" id="file-input" multiple class="hidden" onchange="handleFileUpload(event)"/>
-                </div>
-
-                <!-- Hidden files list kept for JS compatibility -->
-                <div id="files-list" class="hidden"></div>
-            </div>
-
-            <!-- ── Chat History Modal Button ── -->
-            <div onclick="openHistoryModal()" class="sidebar-section animate-fadeup-d3 group cursor-pointer hover:bg-white/5 transition-colors" style="position:relative; z-index:1; padding-bottom:14px;">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span class="material-symbols-outlined text-[14px]" style="color: rgba(168,85,247,0.75);">history</span>
-                        <span class="sidebar-label">Chat History</span>
-                    </div>
-                    <span class="material-symbols-outlined opacity-50 group-hover:opacity-100 group-hover:text-primary transition-all" style="font-size:15px;">open_in_new</span>
-                </div>
-            </div>
-
-            <!-- ── Profile Card ── -->
-            <div onclick="openProfileModal()" class="glass-panel flex items-center gap-3 cursor-pointer group animate-fadeup-d4" style="padding:9px 13px;position:relative;z-index:1;flex-shrink:0;transition:border-color 0.2s ease,box-shadow 0.2s ease;" onmouseover="this.style.borderColor='rgba(124,58,237,0.45)';this.style.boxShadow='0 0 18px rgba(124,58,237,0.12)'" onmouseout="this.style.borderColor='';this.style.boxShadow='';">
-                <div style="width:34px;height:34px;border-radius:50%;background:rgba(124,58,237,0.15);border:1px solid rgba(168,85,247,0.32);box-shadow:0 0 12px rgba(124,58,237,0.18);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                    <span class="material-symbols-outlined text-primary" style="font-size:17px;">person</span>
-                </div>
-                <div class="flex flex-col flex-1 overflow-hidden">
-                    <span id="sidebar-profile-name" style="font-size:12.5px;font-weight:600;color:#E8DFEE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">My Profile</span>
-                    <span id="sidebar-profile-title" style="font-size:9.5px;color:rgba(155,151,184,0.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">View & Edit Details</span>
-                </div>
-                <span class="material-symbols-outlined opacity-0 group-hover:opacity-100 transition-opacity" style="font-size:15px;color:rgba(155,151,184,0.6);">chevron_right</span>
-            </div>
-        </aside>
-
-        <!-- ==================== CENTER WORKSPACE ==================== -->
-        <section class="flex-1 min-w-0 glass-panel flex flex-col relative h-full overflow-hidden">
-            
-            <!-- Tab 1: Chat Console -->
-            <div id="view-chat" class="flex-1 flex flex-col min-h-0">
-                <!-- Chat Header -->
-                <div class="flex items-center justify-between p-md border-b border-outline-variant flex-shrink-0 backdrop-blur-md rounded-t-[14px]" style="background: rgba(13,10,20,0.6);">
-                    <div class="flex items-center gap-sm">
-                        <div class="w-8 h-8 rounded-full flex items-center justify-center" style="background: rgba(124,58,237,0.18); border: 1px solid rgba(168,85,247,0.35); box-shadow: 0 0 12px rgba(124,58,237,0.2);">
-                            <span class="material-symbols-outlined text-primary text-[18px]">smart_toy</span>
-                        </div>
-                        <div class="flex flex-col">
-                            <span class="font-label-md text-label-md text-on-surface">Conversational Intelligence</span>
-                            <div class="flex items-center gap-1.5">
-                                <div class="w-1.5 h-1.5 rounded-full animate-pulse" style="background: #A855F7;"></div>
-                                <span class="font-body-sm text-body-sm text-on-surface-variant text-[10px]">Online • RAG Agent Active</span>
-                            </div>
-                        </div>
-                    </div>
-                    <button onclick="startNewChat()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant hover:bg-surface-container-high transition-colors text-xs font-semibold text-primary focus:outline-none shrink-0">
-                        <span class="material-symbols-outlined text-[16px]">add_comment</span> New Chat
+<!-- Dark/Light Theme Toggle -->
+<button class="text-on-surface-variant hover:text-primary transition-colors p-sm rounded-full hover:bg-surface-variant active:scale-95 duration-200" onclick="toggleTheme()">
+<span class="material-symbols-outlined" id="theme-icon">light_mode</span>
+</button>
+<!-- Right Drawer Toggle Button -->
+<button class="text-on-surface-variant hover:text-primary transition-colors p-sm rounded-full hover:bg-surface-variant active:scale-95 duration-200" id="drawer-toggle-btn" onclick="toggleRightDrawer()" title="Toggle Panels">
+<span class="material-symbols-outlined">right_panel_open</span>
+</button>
+<!-- Reset Button -->
+<button class="text-on-surface-variant hover:text-error transition-colors p-sm rounded-full hover:bg-surface-variant active:scale-95 duration-200" onclick="resetSession()" title="Reset Session">
+<span class="material-symbols-outlined">refresh</span>
+</button>
+</div>
+</div>
+</nav>
+<!-- Main Content Grid -->
+<div class="main-grid">
+<!-- ==================== LEFT SIDEBAR ==================== -->
+<aside class="shrink-0 overflow-y-auto flex flex-col gap-2.5 h-full select-none relative" style="background: var(--aside-bg-grad); border-right: 1px solid var(--aside-border); width: 286px; padding: 8px 10px 12px;">
+<div class="sidebar-glow"></div>
+<!-- ── Active Vault ── -->
+<div class="sidebar-section animate-fadeup" style="position:relative; z-index:1;">
+<div class="sidebar-section-header">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[14px]" style="color: rgba(255,255,255,0.75);">folder_special</span>
+<span class="sidebar-label">Active Vault</span>
+</div>
+<div class="flex gap-0.5">
+<button class="sidebar-btn" onclick="createNewVaultPrompt()" title="New Vault">
+<span class="material-symbols-outlined" style="font-size:15px;">add_box</span>
+</button>
+<button class="sidebar-btn hover:!text-red-400" onclick="deleteActiveVaultConfirm()" title="Delete Vault">
+<span class="material-symbols-outlined" style="font-size:15px;">delete_forever</span>
+</button>
+</div>
+</div>
+<select class="sidebar-select" id="active-vault-select" onchange="switchActiveVault()">
+<option value="default">default</option>
+</select>
+</div>
+<!-- ── Workspace Focus ── -->
+<div class="sidebar-section animate-fadeup-d1" style="position:relative; z-index:1;">
+<div class="sidebar-section-header">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[14px]" style="color: rgba(255,255,255,0.75);">filter_alt</span>
+<span class="sidebar-label">Workspace Focus</span>
+</div>
+</div>
+<select class="sidebar-select" id="focus-file-select" onchange="updateFocusUI()">
+<option value="Auto">Auto — All Files / RAG</option>
+</select>
+<div id="focus-preview-area">
+<!-- Javascript fills dynamically -->
+</div>
+</div>
+<!-- ── Context Index (Upload only — files shown in Focus above) ── -->
+<div class="sidebar-section animate-fadeup-d2" style="position:relative; z-index:1; flex-shrink:0;">
+<div class="sidebar-section-header">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[14px]" style="color: rgba(255,255,255,0.75);">database</span>
+<span class="sidebar-label">Context Index</span>
+</div>
+<span id="vault-count-badge" style="font-size:10px;font-weight:700;color:#FFFFFF;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.28);padding:2px 9px;border-radius:20px;transition:all 0.3s ease;">0 Files</span>
+</div>
+<!-- Indexed file stat row -->
+<div class="ctx-stat" id="ctx-indexed-stat">
+<div class="flex items-center gap-[6px] text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px]">layers</span>
+<span class="text-[11px]">Indexed vectors</span>
+</div>
+<span id="ctx-indexed-val" class="text-[11px] font-bold text-on-surface">—</span>
+</div>
+<!-- Compact drop zone -->
+<div class="drop-zone" id="drop-zone" onclick="triggerFileInput()">
+<span class="material-symbols-outlined text-[24px] text-on-surface-variant/70">cloud_upload</span>
+<span class="text-[11.5px] font-semibold text-on-surface">Click or drag to upload</span>
+<span class="text-[9.5px] text-on-surface-variant">PDF · TXT · CSV · XLS · Images</span>
+<input class="hidden" id="file-input" multiple="" onchange="handleFileUpload(event)" type="file"/>
+</div>
+<!-- Hidden files list kept for JS compatibility -->
+<div class="hidden" id="files-list"></div>
+</div>
+<!-- ── Chat History Modal Button ── -->
+<div class="sidebar-section animate-fadeup-d3 group cursor-pointer hover:bg-white/5 transition-colors" onclick="openHistoryModal()" style="position:relative; z-index:1; padding-bottom:14px;">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[14px]" style="color: rgba(255,255,255,0.75);">history</span>
+<span class="sidebar-label">Chat History</span>
+</div>
+<span class="material-symbols-outlined opacity-50 group-hover:opacity-100 group-hover:text-primary transition-all" style="font-size:15px;">open_in_new</span>
+</div>
+</div>
+<!-- ── Profile Card ── -->
+<div class="glass-panel flex items-center gap-3 cursor-pointer group animate-fadeup-d4" onclick="openProfileModal()" onmouseout="this.style.borderColor='';this.style.boxShadow='';" onmouseover="this.style.borderColor='rgba(255,255,255,0.45)';this.style.boxShadow='0 0 18px rgba(255,255,255,0.12)'" style="padding:9px 13px;position:relative;z-index:1;flex-shrink:0;transition:border-color 0.2s ease,box-shadow 0.2s ease;">
+<div style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.32);box-shadow:0 0 12px rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+<span class="material-symbols-outlined text-primary" style="font-size:17px;">person</span>
+</div>
+<div class="flex flex-col flex-1 overflow-hidden">
+<span id="sidebar-profile-name" style="font-size:12.5px;font-weight:600;color:#F5F5F5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">My Profile</span>
+<span id="sidebar-profile-title" style="font-size:9.5px;color:rgba(155,151,184,0.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">View &amp; Edit Details</span>
+</div>
+<span class="material-symbols-outlined opacity-0 group-hover:opacity-100 transition-opacity" style="font-size:15px;color:rgba(155,151,184,0.6);">chevron_right</span>
+</div>
+</aside>
+<!-- ==================== CENTER WORKSPACE ==================== -->
+<section class="flex-1 min-w-0 glass-panel flex flex-col relative h-full overflow-hidden">
+<!-- Tab 1: Chat Console -->
+<div class="flex-1 flex flex-col min-h-0" id="view-chat">
+<!-- Chat Header -->
+<div class="flex items-center justify-between p-md border-b border-outline-variant flex-shrink-0 backdrop-blur-md rounded-t-[14px]" style="background: rgba(0,0,0,0.3);">
+<div class="flex items-center gap-sm">
+<div class="w-8 h-8 rounded-full flex items-center justify-center" style="background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); box-shadow: 0 0 12px rgba(255,255,255,0.2);">
+<span class="material-symbols-outlined text-primary text-[18px]">smart_toy</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Conversational Intelligence</span>
+<div class="flex items-center gap-1.5">
+<div class="w-1.5 h-1.5 rounded-full animate-pulse" style="background: #FFFFFF;"></div>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[10px]">Online • RAG Agent Active</span>
+</div>
+</div>
+</div>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant hover:bg-surface-container-high transition-colors text-xs font-semibold text-primary focus:outline-none shrink-0" onclick="startNewChat()">
+<span class="material-symbols-outlined text-[16px]">add_comment</span> New Chat
                     </button>
-                </div>
+</div>
+<!-- Messages Window -->
+<div class="flex-1 overflow-y-auto flex flex-col gap-4" id="messages-container" style="padding: 24px 28px;">
+<!-- Welcome / Starter Questions -->
+<div class="empty-state max-w-2xl mx-auto relative flex flex-col items-center justify-center min-h-[60vh] mt-8" id="starter-questions-container"><div class="orb-container">
+<div class="orb-glow"></div>
+<!-- DARK MODE ORB -->
+<svg class="orb-svg orb-svg-dark" viewbox="0 0 88 88" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialgradient cx="40%" cy="36%" id="orbBaseDark" r="60%">
+<stop offset="0%" stop-color="#e8e8e8"></stop>
+<stop offset="20%" stop-color="#b0b0b0"></stop>
+<stop offset="45%" stop-color="#505050"></stop>
+<stop offset="72%" stop-color="#1a1a1a"></stop>
+<stop offset="100%" stop-color="#050505"></stop>
+</radialgradient>
+<radialgradient cx="18%" cy="65%" id="orbSheen1Dark" r="52%">
+<stop offset="0%" stop-color="#ffffff" stop-opacity="0.18"></stop>
+<stop offset="50%" stop-color="#aaaaaa" stop-opacity="0.08"></stop>
+<stop offset="100%" stop-color="#000" stop-opacity="0"></stop>
+</radialgradient>
+<radialgradient cx="72%" cy="22%" id="orbSheen2Dark" r="40%">
+<stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"></stop>
+<stop offset="55%" stop-color="#cccccc" stop-opacity="0.06"></stop>
+<stop offset="100%" stop-color="#000" stop-opacity="0"></stop>
+</radialgradient>
+<radialgradient cx="33%" cy="26%" id="orbHighlightDark" r="28%">
+<stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"></stop>
+<stop offset="45%" stop-color="#ffffff" stop-opacity="0.22"></stop>
+<stop offset="100%" stop-color="#fff" stop-opacity="0"></stop>
+</radialgradient>
+<radialgradient cx="62%" cy="70%" id="orbSpec2Dark" r="14%">
+<stop offset="0%" stop-color="#ffffff" stop-opacity="0.25"></stop>
+<stop offset="100%" stop-color="#fff" stop-opacity="0"></stop>
+</radialgradient>
+<radialgradient cx="78%" cy="85%" id="orbRimDark" r="48%">
+<stop offset="0%" stop-color="#cccccc" stop-opacity="0.28"></stop>
+<stop offset="55%" stop-color="#888" stop-opacity="0.08"></stop>
+<stop offset="100%" stop-color="#000" stop-opacity="0"></stop>
+</radialgradient>
+<radialgradient cx="50%" cy="96%" id="orbDarkDark" r="42%">
+<stop offset="0%" stop-color="#000000" stop-opacity="0.7"></stop>
+<stop offset="100%" stop-color="#000" stop-opacity="0"></stop>
+</radialgradient>
+<clippath id="orbClipDark">
+<circle cx="44" cy="44" r="40"></circle>
+</clippath>
+</defs>
+<circle cx="44" cy="44" fill="url(#orbBaseDark)" r="40"></circle>
+<circle clip-path="url(#orbClipDark)" cx="44" cy="44" fill="url(#orbSheen1Dark)" r="40"></circle>
+<circle clip-path="url(#orbClipDark)" cx="44" cy="44" fill="url(#orbSheen2Dark)" r="40"></circle>
+<circle clip-path="url(#orbClipDark)" cx="44" cy="44" fill="url(#orbRimDark)" r="40"></circle>
+<circle clip-path="url(#orbClipDark)" cx="44" cy="44" fill="url(#orbDarkDark)" r="40"></circle>
+<circle clip-path="url(#orbClipDark)" cx="44" cy="44" fill="url(#orbHighlightDark)" r="40"></circle>
+<circle clip-path="url(#orbClipDark)" cx="44" cy="44" fill="url(#orbSpec2Dark)" r="40"></circle>
+<circle cx="44" cy="44" fill="none" r="39.5" stroke="rgba(255,255,255,0.12)" stroke-width="1"></circle>
+</svg>
 
-                <!-- Messages Window -->
-                <div id="messages-container" class="flex-1 overflow-y-auto flex flex-col gap-4" style="padding: 24px 28px;">
-                    <!-- Welcome / Starter Questions -->
-                    <div id="starter-questions-container" class="empty-state max-w-2xl mx-auto relative flex flex-col items-center justify-center min-h-[60vh] mt-8">
-                        
-                        <!-- Gorgeous glowing bubble background (Gemini style) -->
-                        <div class="empty-state-bg absolute inset-0 -z-10 flex items-center justify-center pointer-events-none opacity-40 mix-blend-screen transition-opacity duration-700">
-                            <div class="w-[300px] h-[300px] rounded-full blur-[60px] animate-pulse" style="background: radial-gradient(circle at center, rgba(168,85,247,0.6), rgba(124,58,237,0.1), transparent 70%);"></div>
-                            <div class="absolute w-[200px] h-[200px] rounded-full blur-[40px] animate-bounce" style="background: radial-gradient(circle at center, rgba(192,132,252,0.5), transparent 70%); animation-duration: 4s;"></div>
-                        </div>
-
-                        <div class="empty-state-icon w-16 h-16 rounded-full flex items-center justify-center mb-6" style="background: rgba(124,58,237,0.15); border: 1px solid rgba(168,85,247,0.3); box-shadow: 0 0 20px rgba(124,58,237,0.25);">
-                            <span class="material-symbols-outlined text-primary" style="font-size:32px;">auto_awesome</span>
-                        </div>
-                        <div class="text-center mb-8 relative z-10">
-                            <h3 class="font-bold text-white tracking-tight" style="font-size:32px; margin-bottom:8px; text-shadow: 0 4px 20px rgba(0,0,0,0.5);">Ask anything about your documents</h3>
-                            <p class="text-on-surface-variant font-medium" style="font-size:15px; line-height:1.6; letter-spacing:0.02em;">Upload files to get AI-suggested questions, or write your own query below.</p>
-                        </div>
-                        <div id="starter-questions-list" class="w-full flex flex-col gap-3 relative z-10">
-                            <!-- Javascript fills this dynamically -->
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Speech Synthesising & Feedback Indicator -->
-                <div id="typing-indicator" class="hidden px-lg py-sm flex justify-start">
-                    <div class="flex items-center gap-2 text-on-surface-variant bg-surface-container/50 px-sm py-1.5 rounded-full border border-outline-variant/50">
-                        <div class="w-1.5 h-1.5 rounded-full bg-primary/60 animate-bounce"></div>
-                        <div class="w-1.5 h-1.5 rounded-full bg-primary/60 animate-bounce [animation-delay:0.2s]"></div>
-                        <div class="w-1.5 h-1.5 rounded-full bg-primary/60 animate-bounce [animation-delay:0.4s]"></div>
-                        <span id="typing-text" class="font-label-sm text-label-sm ml-1 opacity-70">Thinking...</span>
-                    </div>
-                </div>
-
-                <!-- Prompt Input Bar -->
-                <div class="p-md border-t border-outline-variant bg-[#13101C] rounded-b-[14px] flex-shrink-0">
-                    <div class="input-glow flex items-end gap-sm bg-surface-container border border-outline-variant rounded-xl p-sm transition-all duration-200">
-                        <!-- Recorder button -->
-                        <button id="mic-btn" onclick="toggleRecording()" class="p-2 rounded-full text-on-surface-variant hover:text-error hover:bg-error/10 transition-colors flex-shrink-0" title="Record Voice Query">
-                            <span class="material-symbols-outlined">mic</span>
-                        </button>
-                        <textarea id="prompt-input" onkeydown="handlePromptKeydown(event)" class="flex-1 bg-transparent border-none focus:ring-0 text-on-surface font-body-md text-body-md resize-none max-h-32 min-h-[40px] py-2 placeholder-on-surface-variant/40 focus:outline-none" placeholder="Ask a question about your context..." rows="1"></textarea>
-                        <button onclick="submitPrompt()" class="rounded-full p-2 flex items-center justify-center transition-all flex-shrink-0 active:scale-95" style="background: linear-gradient(145deg, #9333EA, #7C3AED); box-shadow: 0 2px 12px rgba(124,58,237,0.5);">
-                            <span class="material-symbols-outlined font-bold text-white">arrow_upward</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Tab 2: Data Analyst View -->
-            <div id="view-analyst" class="flex-1 flex flex-col min-h-0 hidden p-lg gap-lg overflow-y-auto">
-                <div class="flex items-center justify-between border-b border-outline-variant pb-xs flex-shrink-0">
-                    <span class="font-headline-md text-headline-md font-bold text-on-surface">Spreadsheet Exploratory Analysis</span>
-                    <span class="material-symbols-outlined text-primary text-[24px]">analytics</span>
-                </div>
-                
-                <div id="analyst-content" class="flex flex-col gap-lg">
-                    <!-- Bento Grid for EDA Metrics -->
-                    <div id="eda-bento-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-md">
-                        <!-- Javascript generates bento statistics here -->
-                    </div>
-
-                    <!-- Spreadsheet Pandas describe table -->
-                    <div class="bg-surface-container border border-outline-variant rounded-xl overflow-hidden flex flex-col">
-                        <div class="px-md py-sm border-b border-outline-variant bg-surface-container-low flex justify-between items-center">
-                            <span class="font-label-md text-label-md text-on-surface">Statistical Distribution</span>
-                            <span class="material-symbols-outlined text-[18px]">table_chart</span>
-                        </div>
-                        <div id="eda-table-container" class="overflow-x-auto p-sm max-h-80">
-                            <div class="text-center text-xs text-on-surface-variant py-md">No analytical summaries loaded. Select a spreadsheet from Context Ingestion.</div>
-                        </div>
-                    </div>
-
-                    <!-- Custom Prompt bar for Pandas Python Agent -->
-                    <div class="bg-surface-container border border-outline-variant rounded-xl p-md flex flex-col gap-sm">
-                        <span class="font-label-md text-label-md text-on-surface">Ask Spreadsheet Analyst Agent</span>
-                        <div class="flex items-center gap-sm">
-                            <input type="text" id="analyst-query-input" placeholder="e.g. Find rows with missing income value and replace with mean..." class="flex-1 bg-surface border border-outline-variant rounded-lg px-md py-2 text-on-surface focus:outline-none focus:border-primary-container transition-colors" style="color: #E8DFEE;"/>
-                            <button onclick="runDataAgent()" class="font-bold px-md py-2 rounded-full transition-all flex-shrink-0 text-white active:scale-95" style="background: linear-gradient(135deg, #9333EA, #7C3AED); box-shadow: 0 2px 12px rgba(124,58,237,0.4);">Execute Agent</button>
-                        </div>
-                        <div id="analyst-response" class="mt-sm p-sm rounded bg-surface border border-outline-variant hidden">
-                            <!-- Javascript fills this dynamically -->
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Tab 3: Executive Summary Synthesis -->
-            <div id="view-summary" class="flex-1 flex flex-col min-h-0 hidden p-lg gap-lg overflow-y-auto">
-                <div class="flex items-center justify-between border-b border-outline-variant pb-xs flex-shrink-0">
-                    <span class="font-headline-md text-headline-md font-bold text-on-surface">Executive Synthesis</span>
-                    <div class="flex gap-sm">
-                        <button onclick="copySynthesisText()" class="px-4 py-1.5 rounded-full border border-outline-variant text-xs hover:border-primary-container/50 transition-colors bg-surface-container shadow text-on-surface">Copy Clipboard</button>
-                        <button onclick="compileExecutiveSummary()" class="px-5 py-1.5 rounded-full text-xs font-bold shadow transition-all active:scale-95 text-white" style="background: linear-gradient(135deg, #9333EA, #7C3AED); box-shadow: 0 2px 12px rgba(124,58,237,0.4);">Compile Report</button>
-                    </div>
-                </div>
-
-                <!-- Document synthesis Canvas -->
-                <article class="doc-page relative overflow-y-auto flex-1 min-h-[500px]">
-                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-60"></div>
-                    
-                    <header class="mb-lg">
-                        <div class="flex items-center gap-2 mb-2">
-                            <span class="px-3 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-[10px] text-primary uppercase font-bold tracking-wider">Cognos Synthesizer</span>
-                            <span id="summary-date" class="text-on-surface-variant text-[11px] font-medium">| Ingest active...</span>
-                        </div>
-                        <h1 id="summary-title" class="font-display-lg text-headline-lg font-bold leading-tight">Synthesis Report</h1>
-                    </header>
-                    <div class="doc-divider"></div>
-                    
-                    <div id="summary-document-body" class="prose prose-invert text-on-surface-variant leading-relaxed max-w-none text-body-md">
-                        <p class="text-center text-xs py-xl text-on-surface-variant/50">Click "Compile Report" to synthesize vault file contexts.</p>
-                    </div>
-                </article>
-            </div>
-
-            <!-- Tab 4: Vaults Manager -->
-            <div id="view-vaults-mgr" class="flex-1 flex flex-col min-h-0 hidden p-lg gap-lg overflow-y-auto">
-                <div class="flex items-center justify-between border-b border-outline-variant pb-xs flex-shrink-0">
-                    <span class="font-headline-md text-headline-md font-bold text-on-surface">Vaults Manager Workspace</span>
-                    <button onclick="createNewVaultPrompt()" class="font-bold px-md py-1.5 rounded-full text-xs transition-all flex-shrink-0 flex items-center gap-xs focus:outline-none hover-lift active:scale-95 text-white" style="background: linear-gradient(135deg, #9333EA, #7C3AED); box-shadow: 0 2px 12px rgba(124,58,237,0.4);">
-                        <span class="material-symbols-outlined text-[16px]">add_box</span>
+<!-- LIGHT MODE ORB -->
+<svg class="orb-svg orb-svg-light" viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="orbBaseLight" cx="38%" cy="34%" r="60%">
+<stop offset="0%"   stop-color="#ffffff"/>
+<stop offset="22%"  stop-color="#e8e8e8"/>
+<stop offset="50%"  stop-color="#b0b0b0"/>
+<stop offset="75%"  stop-color="#707070"/>
+<stop offset="100%" stop-color="#303030"/>
+</radialGradient>
+<radialGradient id="orbSheen1Light" cx="16%" cy="68%" r="52%">
+<stop offset="0%"   stop-color="#ffffff" stop-opacity="0.4"/>
+<stop offset="55%"  stop-color="#cccccc" stop-opacity="0.1"/>
+<stop offset="100%" stop-color="#fff"    stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="orbSheen2Light" cx="74%" cy="20%" r="38%">
+<stop offset="0%"   stop-color="#ffffff" stop-opacity="0.5"/>
+<stop offset="60%"  stop-color="#ddd"    stop-opacity="0.1"/>
+<stop offset="100%" stop-color="#fff"    stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="orbHighlightLight" cx="31%" cy="24%" r="22%">
+<stop offset="0%"   stop-color="#ffffff" stop-opacity="1"/>
+<stop offset="50%"  stop-color="#ffffff" stop-opacity="0.5"/>
+<stop offset="100%" stop-color="#fff"    stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="orbSpec2Light" cx="60%" cy="72%" r="12%">
+<stop offset="0%"   stop-color="#ffffff" stop-opacity="0.45"/>
+<stop offset="100%" stop-color="#fff"    stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="orbRimLight" cx="80%" cy="84%" r="46%">
+<stop offset="0%"   stop-color="#e0e0e0" stop-opacity="0.5"/>
+<stop offset="55%"  stop-color="#aaa"    stop-opacity="0.1"/>
+<stop offset="100%" stop-color="#fff"    stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="orbDarkLight" cx="50%" cy="96%" r="40%">
+<stop offset="0%"   stop-color="#222222" stop-opacity="0.5"/>
+<stop offset="100%" stop-color="#000"    stop-opacity="0"/>
+</radialGradient>
+<clipPath id="orbClipLight"><circle cx="44" cy="44" r="40"/></clipPath>
+</defs>
+<circle cx="44" cy="44" r="40" fill="url(#orbBaseLight)"/>
+<circle cx="44" cy="44" r="40" fill="url(#orbSheen1Light)"    clip-path="url(#orbClipLight)"/>
+<circle cx="44" cy="44" r="40" fill="url(#orbSheen2Light)"    clip-path="url(#orbClipLight)"/>
+<circle cx="44" cy="44" r="40" fill="url(#orbRimLight)"       clip-path="url(#orbClipLight)"/>
+<circle cx="44" cy="44" r="40" fill="url(#orbDarkLight)"      clip-path="url(#orbClipLight)"/>
+<circle cx="44" cy="44" r="40" fill="url(#orbHighlightLight)" clip-path="url(#orbClipLight)"/>
+<circle cx="44" cy="44" r="40" fill="url(#orbSpec2Light)"     clip-path="url(#orbClipLight)"/>
+<circle cx="44" cy="44" r="39.5" fill="none" stroke="rgba(0,0,0,0.1)" stroke-width="1"/>
+</svg>
+</div><h1 class="hero-title">Ready to Create Something New?</h1><div class="quick-tabs">
+<button class="qtab">
+<svg fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 16 16"><rect height="10" rx="1.5" width="12" x="2" y="3"></rect><circle cx="6" cy="7" r="1.5"></circle><path d="M14 11l-3.5-3L8 10l-2-1.5-4 4"></path></svg>
+          Create Image
+        </button>
+<button class="qtab">
+<svg fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 16 16"><circle cx="8" cy="6" r="3.5"></circle><path d="M8 9.5V14M6 14h4"></path></svg>
+          Brainstorm
+        </button>
+<button class="qtab">
+<svg fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 16 16"><path d="M4 4h8M4 7h6M4 10h4"></path><rect height="13" rx="2" width="13" x="1.5" y="1.5"></rect></svg>
+          Make a plan
+        </button>
+</div></div>
+</div>
+<!-- Speech Synthesising & Feedback Indicator -->
+<div class="hidden px-lg py-sm flex justify-start" id="typing-indicator">
+<div class="flex items-center gap-2 text-on-surface-variant bg-surface-container/50 px-sm py-1.5 rounded-full border border-outline-variant/50">
+<div class="w-1.5 h-1.5 rounded-full bg-primary/60 animate-bounce"></div>
+<div class="w-1.5 h-1.5 rounded-full bg-primary/60 animate-bounce [animation-delay:0.2s]"></div>
+<div class="w-1.5 h-1.5 rounded-full bg-primary/60 animate-bounce [animation-delay:0.4s]"></div>
+<span class="font-label-sm text-label-sm ml-1 opacity-70" id="typing-text">Thinking...</span>
+</div>
+</div>
+<!-- Prompt Input Bar -->
+<div class="p-md border-t border-outline-variant bg-surface-dim rounded-b-[14px] flex-shrink-0">
+<div class="input-glow flex items-end gap-sm bg-surface-container border border-outline-variant rounded-xl p-sm transition-all duration-200">
+<!-- Recorder button -->
+<button class="p-2 rounded-full text-on-surface-variant hover:text-error hover:bg-error/10 transition-colors flex-shrink-0" id="mic-btn" onclick="toggleRecording()" title="Record Voice Query">
+<span class="material-symbols-outlined">mic</span>
+</button>
+<textarea class="flex-1 bg-transparent border-none focus:ring-0 text-on-surface font-body-md text-body-md resize-none max-h-32 min-h-[40px] py-2 placeholder-on-surface-variant/40 focus:outline-none" id="prompt-input" onkeydown="handlePromptKeydown(event)" placeholder="Ask a question about your context..." rows="1"></textarea>
+<button class="rounded-full p-2 flex items-center justify-center transition-all flex-shrink-0 active:scale-95 bg-primary text-on-primary shadow-lg" onclick="submitPrompt()">
+<span class="material-symbols-outlined font-bold">arrow_upward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Tab 2: Data Analyst View -->
+<div class="flex-1 flex flex-col min-h-0 hidden p-lg gap-lg overflow-y-auto" id="view-analyst">
+<div class="flex items-center justify-between border-b border-outline-variant pb-xs flex-shrink-0">
+<span class="font-headline-md text-headline-md font-bold text-on-surface">Spreadsheet Exploratory Analysis</span>
+<span class="material-symbols-outlined text-primary text-[24px]">analytics</span>
+</div>
+<div class="flex flex-col gap-lg" id="analyst-content">
+<!-- Bento Grid for EDA Metrics -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-md" id="eda-bento-grid">
+<!-- Javascript generates bento statistics here -->
+</div>
+<!-- Spreadsheet Pandas describe table -->
+<div class="bg-surface-container border border-outline-variant rounded-xl overflow-hidden flex flex-col">
+<div class="px-md py-sm border-b border-outline-variant bg-surface-container-low flex justify-between items-center">
+<span class="font-label-md text-label-md text-on-surface">Statistical Distribution</span>
+<span class="material-symbols-outlined text-[18px]">table_chart</span>
+</div>
+<div class="overflow-x-auto p-sm max-h-80" id="eda-table-container">
+<div class="text-center text-xs text-on-surface-variant py-md">No analytical summaries loaded. Select a spreadsheet from Context Ingestion.</div>
+</div>
+</div>
+<!-- Custom Prompt bar for Pandas Python Agent -->
+<div class="bg-surface-container border border-outline-variant rounded-xl p-md flex flex-col gap-sm">
+<span class="font-label-md text-label-md text-on-surface">Ask Spreadsheet Analyst Agent</span>
+<div class="flex items-center gap-sm">
+<input class="flex-1 bg-surface border border-outline-variant rounded-lg px-md py-2 text-on-surface focus:outline-none focus:border-primary-container transition-colors" id="analyst-query-input" placeholder="e.g. Find rows with missing income value and replace with mean..." style="color: #F5F5F5;" type="text"/>
+<button class="font-bold px-md py-2 rounded-full transition-all flex-shrink-0 active:scale-95 bg-primary text-on-primary shadow-lg" onclick="runDataAgent()">Execute Agent</button>
+</div>
+<div class="mt-sm p-sm rounded bg-surface border border-outline-variant hidden" id="analyst-response">
+<!-- Javascript fills this dynamically -->
+</div>
+</div>
+</div>
+</div>
+<!-- Tab 3: Executive Summary Synthesis -->
+<div class="flex-1 flex flex-col min-h-0 hidden p-lg gap-lg overflow-y-auto" id="view-summary">
+<div class="flex items-center justify-between border-b border-outline-variant pb-xs flex-shrink-0">
+<span class="font-headline-md text-headline-md font-bold text-on-surface">Executive Synthesis</span>
+<div class="flex gap-sm">
+<button class="px-4 py-1.5 rounded-full border border-outline-variant text-xs hover:border-primary-container/50 transition-colors bg-surface-container shadow text-on-surface" onclick="copySynthesisText()">Copy Clipboard</button>
+<button class="px-5 py-1.5 rounded-full text-xs font-bold transition-all active:scale-95 bg-primary text-on-primary shadow-lg" onclick="compileExecutiveSummary()">Compile Report</button>
+</div>
+</div>
+<!-- Document synthesis Canvas -->
+<article class="doc-page relative overflow-y-auto flex-1 min-h-[500px]">
+<div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-60"></div>
+<header class="mb-lg">
+<div class="flex items-center gap-2 mb-2">
+<span class="px-3 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-[10px] text-primary uppercase font-bold tracking-wider">Cognos Synthesizer</span>
+<span class="text-on-surface-variant text-[11px] font-medium" id="summary-date">| Ingest active...</span>
+</div>
+<h1 class="font-display-lg text-headline-lg font-bold leading-tight" id="summary-title">Synthesis Report</h1>
+</header>
+<div class="doc-divider"></div>
+<div class="prose prose-invert text-on-surface-variant leading-relaxed max-w-none text-body-md" id="summary-document-body">
+<p class="text-center text-xs py-xl text-on-surface-variant/50">Click "Compile Report" to synthesize vault file contexts.</p>
+</div>
+</article>
+</div>
+<!-- Tab 4: Vaults Manager -->
+<div class="flex-1 flex flex-col min-h-0 hidden p-lg gap-lg overflow-y-auto" id="view-vaults-mgr">
+<div class="flex items-center justify-between border-b border-outline-variant pb-xs flex-shrink-0">
+<span class="font-headline-md text-headline-md font-bold text-on-surface">Vaults Manager Workspace</span>
+<button class="font-bold px-md py-1.5 rounded-full text-xs transition-all flex-shrink-0 flex items-center gap-xs focus:outline-none hover-lift active:scale-95 bg-primary text-on-primary shadow-lg" onclick="createNewVaultPrompt()">
+<span class="material-symbols-outlined text-[16px]">add_box</span>
                         Create Vault
                     </button>
-                </div>
-                
-                <!-- Vault Cards Grid -->
-                <div id="vault-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-md">
-                    <!-- Javascript generates vault cards here -->
-                </div>
-            </div>
-        </section>
-
-    </div><!-- end main-grid -->
-
-    <!-- ==================== RIGHT DRAWER OVERLAY ==================== -->
-    <div id="right-drawer-overlay" class="right-drawer-overlay" onclick="toggleRightDrawer()"></div>
-
-    <!-- ==================== RIGHT DRAWER PANEL ==================== -->
-    <div id="right-drawer" class="right-drawer">
-        <!-- Drawer Header -->
-        <div class="flex items-center justify-between px-md py-sm border-b border-outline-variant/50 flex-shrink-0" style="background: #100D1A;">
-            <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-[11px] font-bold">Control Panels</span>
-            <button onclick="toggleRightDrawer()" class="text-on-surface-variant hover:text-primary transition-colors p-1 rounded" title="Close Panels">
-                <span class="material-symbols-outlined text-[20px]">right_panel_close</span>
-            </button>
-        </div>
-
-        <!-- Live Execution Pipeline -->
-        <div class="sharp-panel p-md flex flex-col min-h-[300px] relative overflow-hidden">
-            <div class="flex items-center justify-between border-b border-outline-variant pb-xs mb-md flex-shrink-0 z-10">
-                <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-[11px]">Execution Pipeline</span>
-                <div class="flex items-center gap-1.5">
-                    <div id="pipeline-status-dot" class="w-2 h-2 rounded-full bg-gray-400"></div>
-                    <span id="pipeline-status-text" class="font-label-sm text-label-sm text-on-surface-variant">Idle</span>
-                </div>
-            </div>
-            
-            <!-- Steps timeline wrapper -->
-            <div class="flex-1 overflow-y-auto pl-sm relative z-10">
-                <div class="timeline-line"></div>
-                <div class="flex flex-col gap-lg" id="pipeline-steps-list">
-                    <!-- Step 1: Traffic Router -->
-                    <div class="flex items-start gap-sm group relative" id="step-1">
-                        <div class="material-symbols-outlined w-6 h-6 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center flex-shrink-0 mt-0.5 transition-all text-[12px] text-on-surface-variant" id="step-icon-1">alt_route</div>
-                        <div class="flex flex-col">
-                            <span class="font-label-md text-label-md text-on-surface-variant" id="step-title-1">Traffic Router</span>
-                            <span class="font-body-sm text-body-sm text-on-surface-variant text-[10px]" id="step-desc-1">Decides query routing pathway</span>
-                        </div>
-                    </div>
-
-                    <!-- Step 2: Retriever Agent -->
-                    <div class="flex items-start gap-sm group relative" id="step-2">
-                        <div class="material-symbols-outlined w-6 h-6 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center flex-shrink-0 mt-0.5 transition-all text-[12px] text-on-surface-variant" id="step-icon-2">search</div>
-                        <div class="flex flex-col">
-                            <span class="font-label-md text-label-md text-on-surface-variant" id="step-title-2">Retriever Agent</span>
-                            <span class="font-body-sm text-body-sm text-on-surface-variant text-[10px]" id="step-desc-2">Searches vector & web caches</span>
-                        </div>
-                    </div>
-
-                    <!-- Step 3: Reranker Agent -->
-                    <div class="flex items-start gap-sm group relative" id="step-3">
-                        <div class="material-symbols-outlined w-6 h-6 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center flex-shrink-0 mt-0.5 transition-all text-[12px] text-on-surface-variant" id="step-icon-3">sort</div>
-                        <div class="flex flex-col">
-                            <span class="font-label-md text-label-md text-on-surface-variant" id="step-title-3">Reranker Agent</span>
-                            <span class="font-body-sm text-body-sm text-on-surface-variant text-[10px]" id="step-desc-3">Prioritizes context chunk relevance</span>
-                        </div>
-                    </div>
-
-                    <!-- Step 4: Verifier Critic -->
-                    <div class="flex items-start gap-sm group relative" id="step-4">
-                        <div class="material-symbols-outlined w-6 h-6 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center flex-shrink-0 mt-0.5 transition-all text-[12px] text-on-surface-variant" id="step-icon-4">gavel</div>
-                        <div class="flex flex-col">
-                            <span class="font-label-md text-label-md text-on-surface-variant" id="step-title-4">Verifier Critic</span>
-                            <span class="font-body-sm text-body-sm text-on-surface-variant text-[10px]" id="step-desc-4">Critique & correction verification</span>
-                        </div>
-                    </div>
-
-                    <!-- Step 5: Output Streamer -->
-                    <div class="flex items-start gap-sm group relative" id="step-5">
-                        <div class="material-symbols-outlined w-6 h-6 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center flex-shrink-0 mt-0.5 transition-all text-[12px] text-on-surface-variant" id="step-icon-5">stream</div>
-                        <div class="flex flex-col">
-                            <span class="font-label-md text-label-md text-on-surface-variant" id="step-title-5">Output Streamer</span>
-                            <span class="font-body-sm text-body-sm text-on-surface-variant text-[10px]" id="step-desc-5">Pipes final synthesised response</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Parameters config -->
-        <div class="sharp-panel p-md flex flex-col gap-sm flex-shrink-0 select-none">
-            <div class="flex items-center justify-between border-b border-outline-variant pb-xs">
-                <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-[11px]">Engine Parameters</span>
-                <span class="material-symbols-outlined text-[16px] text-on-surface-variant">tune</span>
-            </div>
-            
-            <div class="space-y-sm mt-xs">
-                <div class="flex flex-col gap-1">
-                    <div class="flex justify-between items-center text-xs">
-                        <span class="text-on-surface">Temperature</span>
-                        <span id="temp-val" class="font-mono text-secondary">0.4</span>
-                    </div>
-                    <input type="range" id="temp-slider" min="0" max="1" step="0.1" value="0.4" oninput="document.getElementById('temp-val').innerText = this.value" class="w-full h-1 bg-surface-container rounded-lg appearance-none cursor-pointer accent-secondary"/>
-                </div>
-                
-                <div class="flex flex-col gap-1">
-                    <div class="flex justify-between items-center text-xs">
-                        <span class="text-on-surface">Top P</span>
-                        <span id="topp-val" class="font-mono text-tertiary">0.9</span>
-                    </div>
-                    <input type="range" id="topp-slider" min="0" max="1" step="0.05" value="0.9" oninput="document.getElementById('topp-val').innerText = this.value" class="w-full h-1 bg-surface-container rounded-lg appearance-none cursor-pointer accent-tertiary"/>
-                </div>
-
-                <div class="flex flex-col gap-1 pt-xs">
-                    <span class="text-on-surface-variant text-[10px] uppercase font-bold tracking-wider">Critique Loops</span>
-                    <select id="critique-loops-select" class="bg-surface-container border border-outline-variant rounded-lg px-sm py-1.5 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-secondary transition-colors w-full">
-                        <option value="0">0 (Fastest Response)</option>
-                        <option value="1">1 Verification Loop</option>
-                        <option value="2">2 Verification Loops</option>
-                        <option value="3">3 (Max Accuracy)</option>
-                    </select>
-                </div>
-
-                <div class="flex flex-col gap-1">
-                    <span class="text-on-surface-variant text-[10px] uppercase font-bold tracking-wider">Agent Mode</span>
-                    <select id="agent-mode-select" class="bg-surface-container border border-outline-variant rounded-lg px-sm py-1.5 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-secondary transition-colors w-full">
-                        <option value="strict">Strict (Docs Context Only)</option>
-                        <option value="hybrid">Hybrid (Docs + Web Search)</option>
-                    </select>
-                </div>
-            </div>
-        </div>
-
-        <!-- Database peek explorer -->
-        <div class="sharp-panel p-md flex-shrink-0 select-none">
-            <div class="flex items-center justify-between border-b border-outline-variant pb-xs mb-xs">
-                <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-[11px]">Database Vault Peek</span>
-                <span class="material-symbols-outlined text-[16px] text-on-surface-variant">database</span>
-            </div>
-            <button onclick="peekDatabaseChunks()" class="w-full bg-surface-container hover:bg-surface-container-high border border-outline-variant rounded-lg py-2 font-label-sm text-label-sm text-on-surface transition-all active:scale-95 duration-200">Peek at focus file chunks</button>
-            <div id="chunks-peek-output" class="hidden mt-sm max-h-40 overflow-y-auto p-sm bg-surface rounded border border-outline-variant text-[10px] font-mono whitespace-pre-wrap text-on-surface-variant">
-                <!-- Javascript fills this dynamically -->
-            </div>
-        </div>
-    </div>
-
-    <!-- User Profile Modal Overlay -->
-    <div id="profile-modal" class="fixed inset-0 bg-[#06080A]/85 backdrop-blur-md z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-350">
-        <div class="glass-panel w-full max-w-md p-lg flex flex-col gap-md m-md">
-            <div class="flex justify-between items-center border-b border-outline-variant pb-sm">
-                <div class="flex items-center gap-sm">
-                    <span class="material-symbols-outlined text-primary">account_circle</span>
-                    <h2 class="font-headline-md text-lg font-bold text-on-surface">User Profile</h2>
-                </div>
-                <button onclick="closeProfileModal()" class="text-on-surface-variant hover:text-on-surface transition-colors focus:outline-none">
-                    <span class="material-symbols-outlined">close</span>
-                </button>
-            </div>
-            
-            <form id="profile-form" onsubmit="saveProfile(event)" class="flex flex-col gap-sm">
-                <div>
-                    <label class="block text-[11px] text-on-surface-variant uppercase font-bold mb-1">Full Name</label>
-                    <input type="text" id="profile-name" class="w-full bg-surface-container border border-outline-variant rounded-lg px-sm py-2 text-sm text-on-surface focus:border-primary focus:outline-none" placeholder="Enter your name">
-                </div>
-                <div>
-                    <label class="block text-[11px] text-on-surface-variant uppercase font-bold mb-1">Job Title</label>
-                    <input type="text" id="profile-job" class="w-full bg-surface-container border border-outline-variant rounded-lg px-sm py-2 text-sm text-on-surface focus:border-primary focus:outline-none" placeholder="e.g. Data Scientist">
-                </div>
-                <div>
-                    <label class="block text-[11px] text-on-surface-variant uppercase font-bold mb-1">Bio</label>
-                    <textarea id="profile-bio" rows="3" class="w-full bg-surface-container border border-outline-variant rounded-lg px-sm py-2 text-sm text-on-surface focus:border-primary focus:outline-none resize-none" placeholder="Tell us about your expertise..."></textarea>
-                </div>
-                
-                <div id="profile-status" class="text-xs text-center font-bold hidden mt-1"></div>
-
-                <div class="flex justify-between items-center border-t border-outline-variant/30 pt-sm mt-xs">
-                    <button type="button" onclick="logout()" class="text-xs text-error hover:text-red-400 font-bold transition-colors flex items-center gap-1">
-                        <span class="material-symbols-outlined text-[16px]">logout</span> Sign Out
+</div>
+<!-- Vault Cards Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-md" id="vault-cards-grid">
+<!-- Javascript generates vault cards here -->
+</div>
+</div>
+</section>
+</div><!-- end main-grid -->
+<!-- ==================== RIGHT DRAWER OVERLAY ==================== -->
+<div class="right-drawer-overlay" id="right-drawer-overlay" onclick="toggleRightDrawer()"></div>
+<!-- ==================== RIGHT DRAWER PANEL ==================== -->
+<div class="right-drawer" id="right-drawer">
+<!-- Drawer Header -->
+<div class="flex items-center justify-between px-md py-sm border-b border-outline-variant/50 flex-shrink-0" style="background: #100D1A;">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-[11px] font-bold">Control Panels</span>
+<button class="text-on-surface-variant hover:text-primary transition-colors p-1 rounded" onclick="toggleRightDrawer()" title="Close Panels">
+<span class="material-symbols-outlined text-[20px]">right_panel_close</span>
+</button>
+</div>
+<!-- Live Execution Pipeline -->
+<div class="sharp-panel p-md flex flex-col min-h-[300px] relative overflow-hidden">
+<div class="flex items-center justify-between border-b border-outline-variant pb-xs mb-md flex-shrink-0 z-10">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-[11px]">Execution Pipeline</span>
+<div class="flex items-center gap-1.5">
+<div class="w-2 h-2 rounded-full bg-gray-400" id="pipeline-status-dot"></div>
+<span class="font-label-sm text-label-sm text-on-surface-variant" id="pipeline-status-text">Idle</span>
+</div>
+</div>
+<!-- Steps timeline wrapper -->
+<div class="flex-1 overflow-y-auto pl-sm relative z-10">
+<div class="timeline-line"></div>
+<div class="flex flex-col gap-lg" id="pipeline-steps-list">
+<!-- Step 1: Traffic Router -->
+<div class="flex items-start gap-sm group relative" id="step-1">
+<div class="material-symbols-outlined w-6 h-6 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center flex-shrink-0 mt-0.5 transition-all text-[12px] text-on-surface-variant" id="step-icon-1">alt_route</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant" id="step-title-1">Traffic Router</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[10px]" id="step-desc-1">Decides query routing pathway</span>
+</div>
+</div>
+<!-- Step 2: Retriever Agent -->
+<div class="flex items-start gap-sm group relative" id="step-2">
+<div class="material-symbols-outlined w-6 h-6 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center flex-shrink-0 mt-0.5 transition-all text-[12px] text-on-surface-variant" id="step-icon-2">search</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant" id="step-title-2">Retriever Agent</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[10px]" id="step-desc-2">Searches vector &amp; web caches</span>
+</div>
+</div>
+<!-- Step 3: Reranker Agent -->
+<div class="flex items-start gap-sm group relative" id="step-3">
+<div class="material-symbols-outlined w-6 h-6 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center flex-shrink-0 mt-0.5 transition-all text-[12px] text-on-surface-variant" id="step-icon-3">sort</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant" id="step-title-3">Reranker Agent</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[10px]" id="step-desc-3">Prioritizes context chunk relevance</span>
+</div>
+</div>
+<!-- Step 4: Verifier Critic -->
+<div class="flex items-start gap-sm group relative" id="step-4">
+<div class="material-symbols-outlined w-6 h-6 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center flex-shrink-0 mt-0.5 transition-all text-[12px] text-on-surface-variant" id="step-icon-4">gavel</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant" id="step-title-4">Verifier Critic</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[10px]" id="step-desc-4">Critique &amp; correction verification</span>
+</div>
+</div>
+<!-- Step 5: Output Streamer -->
+<div class="flex items-start gap-sm group relative" id="step-5">
+<div class="material-symbols-outlined w-6 h-6 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center flex-shrink-0 mt-0.5 transition-all text-[12px] text-on-surface-variant" id="step-icon-5">stream</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant" id="step-title-5">Output Streamer</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[10px]" id="step-desc-5">Pipes final synthesised response</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Parameters config -->
+<div class="sharp-panel p-md flex flex-col gap-sm flex-shrink-0 select-none">
+<div class="flex items-center justify-between border-b border-outline-variant pb-xs">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-[11px]">Engine Parameters</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">tune</span>
+</div>
+<div class="space-y-sm mt-xs">
+<div class="flex flex-col gap-1">
+<div class="flex justify-between items-center text-xs">
+<span class="text-on-surface">Temperature</span>
+<span class="font-mono text-secondary" id="temp-val">0.4</span>
+</div>
+<input class="w-full h-1 bg-surface-container rounded-lg appearance-none cursor-pointer accent-secondary" id="temp-slider" max="1" min="0" oninput="document.getElementById('temp-val').innerText = this.value" step="0.1" type="range" value="0.4"/>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex justify-between items-center text-xs">
+<span class="text-on-surface">Top P</span>
+<span class="font-mono text-tertiary" id="topp-val">0.9</span>
+</div>
+<input class="w-full h-1 bg-surface-container rounded-lg appearance-none cursor-pointer accent-tertiary" id="topp-slider" max="1" min="0" oninput="document.getElementById('topp-val').innerText = this.value" step="0.05" type="range" value="0.9"/>
+</div>
+<div class="flex flex-col gap-1 pt-xs">
+<span class="text-on-surface-variant text-[10px] uppercase font-bold tracking-wider">Critique Loops</span>
+<select class="bg-surface-container border border-outline-variant rounded-lg px-sm py-1.5 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-secondary transition-colors w-full" id="critique-loops-select">
+<option value="0">0 (Fastest Response)</option>
+<option value="1">1 Verification Loop</option>
+<option value="2">2 Verification Loops</option>
+<option value="3">3 (Max Accuracy)</option>
+</select>
+</div>
+<div class="flex flex-col gap-1">
+<span class="text-on-surface-variant text-[10px] uppercase font-bold tracking-wider">Agent Mode</span>
+<select class="bg-surface-container border border-outline-variant rounded-lg px-sm py-1.5 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-secondary transition-colors w-full" id="agent-mode-select">
+<option value="strict">Strict (Docs Context Only)</option>
+<option value="hybrid">Hybrid (Docs + Web Search)</option>
+</select>
+</div>
+</div>
+</div>
+<!-- Database peek explorer -->
+<div class="sharp-panel p-md flex-shrink-0 select-none">
+<div class="flex items-center justify-between border-b border-outline-variant pb-xs mb-xs">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-[11px]">Database Vault Peek</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">database</span>
+</div>
+<button class="w-full bg-surface-container hover:bg-surface-container-high border border-outline-variant rounded-lg py-2 font-label-sm text-label-sm text-on-surface transition-all active:scale-95 duration-200" onclick="peekDatabaseChunks()">Peek at focus file chunks</button>
+<div class="hidden mt-sm max-h-40 overflow-y-auto p-sm bg-surface rounded border border-outline-variant text-[10px] font-mono whitespace-pre-wrap text-on-surface-variant" id="chunks-peek-output">
+<!-- Javascript fills this dynamically -->
+</div>
+</div>
+</div>
+<!-- User Profile Modal Overlay -->
+<div class="fixed inset-0 bg-[#06080A]/85 backdrop-blur-md z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-350" id="profile-modal">
+<div class="glass-panel w-full max-w-md p-lg flex flex-col gap-md m-md">
+<div class="flex justify-between items-center border-b border-outline-variant pb-sm">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary">account_circle</span>
+<h2 class="font-headline-md text-lg font-bold text-on-surface">User Profile</h2>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface transition-colors focus:outline-none" onclick="closeProfileModal()">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<form class="flex flex-col gap-sm" id="profile-form" onsubmit="saveProfile(event)">
+<div>
+<label class="block text-[11px] text-on-surface-variant uppercase font-bold mb-1">Full Name</label>
+<input class="w-full bg-surface-container border border-outline-variant rounded-lg px-sm py-2 text-sm text-on-surface focus:border-primary focus:outline-none" id="profile-name" placeholder="Enter your name" type="text"/>
+</div>
+<div>
+<label class="block text-[11px] text-on-surface-variant uppercase font-bold mb-1">Job Title</label>
+<input class="w-full bg-surface-container border border-outline-variant rounded-lg px-sm py-2 text-sm text-on-surface focus:border-primary focus:outline-none" id="profile-job" placeholder="e.g. Data Scientist" type="text"/>
+</div>
+<div>
+<label class="block text-[11px] text-on-surface-variant uppercase font-bold mb-1">Bio</label>
+<textarea class="w-full bg-surface-container border border-outline-variant rounded-lg px-sm py-2 text-sm text-on-surface focus:border-primary focus:outline-none resize-none" id="profile-bio" placeholder="Tell us about your expertise..." rows="3"></textarea>
+</div>
+<div class="text-xs text-center font-bold hidden mt-1" id="profile-status"></div>
+<div class="flex justify-between items-center border-t border-outline-variant/30 pt-sm mt-xs">
+<button class="text-xs text-error hover:text-red-400 font-bold transition-colors flex items-center gap-1" onclick="logout()" type="button">
+<span class="material-symbols-outlined text-[16px]">logout</span> Sign Out
                     </button>
-                    <div class="flex gap-sm">
-                        <button type="button" onclick="closeProfileModal()" class="bg-surface-container border border-outline-variant text-on-surface font-semibold px-md py-1.5 rounded-lg text-sm hover:bg-surface-container-high transition-colors focus:outline-none">Cancel</button>
-                        <button type="submit" id="profile-save-btn" class="bg-primary text-on-primary font-bold px-md py-1.5 rounded-lg text-sm hover:bg-primary-fixed transition-colors focus:outline-none">Save Profile</button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Chat History Modal Overlay -->
-    <div id="history-modal" class="fixed inset-0 bg-[#06080A]/85 backdrop-blur-md z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-350">
-        <div class="glass-panel w-full max-w-lg p-lg flex flex-col gap-md m-md max-h-[85vh]">
-            <div class="flex justify-between items-center border-b border-outline-variant pb-sm shrink-0">
-                <div class="flex items-center gap-sm">
-                    <span class="material-symbols-outlined text-primary">history</span>
-                    <h2 class="font-headline-md text-lg font-bold text-on-surface">Chat History Sessions</h2>
-                </div>
-                <button onclick="closeHistoryModal()" class="text-on-surface-variant hover:text-on-surface transition-colors focus:outline-none">
-                    <span class="material-symbols-outlined">close</span>
-                </button>
-            </div>
-            
-            <div id="history-list-container" class="flex flex-col gap-2 overflow-y-auto w-full flex-1 pr-2">
-                <div class="text-center py-4" style="font-size:12px;color:rgba(155,151,184,0.38);">No history yet.</div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Vault File Manager Modal Overlay -->
-    <div id="vault-modal" class="fixed inset-0 bg-[#06080A]/85 backdrop-blur-md z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-350">
-        <div class="glass-panel w-full max-w-xl p-lg flex flex-col gap-md m-md max-h-[90vh]">
-            <div class="flex justify-between items-center border-b border-outline-variant pb-sm">
-                <div class="flex items-center gap-sm">
-                    <span class="material-symbols-outlined text-primary">folder_open</span>
-                    <h2 id="modal-vault-title" class="font-headline-md text-lg font-bold text-on-surface">Manage Vault Files</h2>
-                </div>
-                <button onclick="closeVaultModal()" class="text-on-surface-variant hover:text-on-surface transition-colors focus:outline-none">
-                    <span class="material-symbols-outlined">close</span>
-                </button>
-            </div>
-            
-            <!-- In Modal Files List -->
-            <div class="flex-1 overflow-y-auto min-h-[150px] max-h-[300px] flex flex-col gap-sm pr-xs" id="modal-files-list">
-                <!-- Javascript populates files for this vault -->
-            </div>
-            
-            <!-- In Modal Upload Drag-drop -->
-            <div id="modal-drop-zone" class="border-2 border-dashed border-outline-variant rounded-xl p-md text-center cursor-pointer hover:border-primary hover:bg-surface-container/50 transition-all duration-200 flex flex-col items-center justify-center gap-xs">
-                <span class="material-symbols-outlined text-on-surface-variant text-[24px]">upload_file</span>
-                <span class="font-label-sm text-label-sm text-on-surface">Upload files directly to this vault</span>
-                <span class="font-body-sm text-[10px] text-on-surface-variant">PDF, TXT, CSV, XLS, Images</span>
-                <input type="file" id="modal-file-input" multiple class="hidden" onchange="handleModalFileUpload(event)"/>
-            </div>
-            
-            <div class="flex justify-end gap-sm border-t border-outline-variant/30 pt-sm">
-                <button onclick="closeVaultModal()" class="bg-surface-container border border-outline-variant text-on-surface font-semibold px-md py-1.5 rounded-lg text-sm hover:bg-surface-container-high transition-colors focus:outline-none">Done</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Interactive script block -->
-    <script>
+<div class="flex gap-sm">
+<button class="bg-surface-container border border-outline-variant text-on-surface font-semibold px-md py-1.5 rounded-lg text-sm hover:bg-surface-container-high transition-colors focus:outline-none" onclick="closeProfileModal()" type="button">Cancel</button>
+<button class="bg-primary text-on-primary font-bold px-md py-1.5 rounded-lg text-sm hover:bg-primary-fixed transition-colors focus:outline-none" id="profile-save-btn" type="submit">Save Profile</button>
+</div>
+</div>
+</form>
+</div>
+</div>
+<!-- Chat History Modal Overlay -->
+<div class="fixed inset-0 bg-[#06080A]/85 backdrop-blur-md z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-350" id="history-modal">
+<div class="glass-panel w-full max-w-lg p-lg flex flex-col gap-md m-md max-h-[85vh]">
+<div class="flex justify-between items-center border-b border-outline-variant pb-sm shrink-0">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary">history</span>
+<h2 class="font-headline-md text-lg font-bold text-on-surface">Chat History Sessions</h2>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface transition-colors focus:outline-none" onclick="closeHistoryModal()">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="flex flex-col gap-2 overflow-y-auto w-full flex-1 pr-2" id="history-list-container">
+<div class="text-center py-4" style="font-size:12px;color:rgba(155,151,184,0.38);">No history yet.</div>
+</div>
+</div>
+</div>
+<!-- Vault File Manager Modal Overlay -->
+<div class="fixed inset-0 bg-[#06080A]/85 backdrop-blur-md z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-350" id="vault-modal">
+<div class="glass-panel w-full max-w-xl p-lg flex flex-col gap-md m-md max-h-[90vh]">
+<div class="flex justify-between items-center border-b border-outline-variant pb-sm">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary">folder_open</span>
+<h2 class="font-headline-md text-lg font-bold text-on-surface" id="modal-vault-title">Manage Vault Files</h2>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface transition-colors focus:outline-none" onclick="closeVaultModal()">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<!-- In Modal Files List -->
+<div class="flex-1 overflow-y-auto min-h-[150px] max-h-[300px] flex flex-col gap-sm pr-xs" id="modal-files-list">
+<!-- Javascript populates files for this vault -->
+</div>
+<!-- In Modal Upload Drag-drop -->
+<div class="border-2 border-dashed border-outline-variant rounded-xl p-md text-center cursor-pointer hover:border-primary hover:bg-surface-container/50 transition-all duration-200 flex flex-col items-center justify-center gap-xs" id="modal-drop-zone">
+<span class="material-symbols-outlined text-on-surface-variant text-[24px]">upload_file</span>
+<span class="font-label-sm text-label-sm text-on-surface">Upload files directly to this vault</span>
+<span class="font-body-sm text-[10px] text-on-surface-variant">PDF, TXT, CSV, XLS, Images</span>
+<input class="hidden" id="modal-file-input" multiple="" onchange="handleModalFileUpload(event)" type="file">
+</input></div>
+<div class="flex justify-end gap-sm border-t border-outline-variant/30 pt-sm">
+<button class="bg-surface-container border border-outline-variant text-on-surface font-semibold px-md py-1.5 rounded-lg text-sm hover:bg-surface-container-high transition-colors focus:outline-none" onclick="closeVaultModal()">Done</button>
+</div>
+</div>
+</div>
+<!-- Interactive script block -->
+<script>
         // Core Constants
         const API_URL = '';
         let sessionId = uuidv4();
@@ -1984,9 +2404,9 @@
 
                     card.className = 'history-item group';
                     card.innerHTML = `
-                        <span class="material-symbols-outlined flex-shrink-0" style="font-size:14px;color:rgba(168,85,247,0.5);">chat</span>
+                        <span class="material-symbols-outlined flex-shrink-0" style="font-size:14px;color:rgba(255,255,255,0.5);">chat</span>
                         <div class="flex-1 min-w-0 text-left" onclick="loadHistorySession('${s.session_id}', '${s.vault || 'default'}')">
-                            <div style="font-size:11px;font-weight:600;color:#E8DFEE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(s.title || 'Untitled Session')}</div>
+                            <div style="font-size:11px;font-weight:600;color:#F5F5F5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(s.title || 'Untitled Session')}</div>
                             <div style="font-size:9px;color:rgba(155,151,184,0.55);margin-top:1px;">${relTime}</div>
                         </div>
                         <button onclick="deleteHistorySession('${s.session_id}')" class="opacity-0 group-hover:opacity-100 transition-opacity" style="color:rgba(155,151,184,0.5);padding:2px;border-radius:4px;" onmouseover="this.style.color='#F87171'" onmouseout="this.style.color='rgba(155,151,184,0.5)'" title="Delete">
@@ -2071,10 +2491,10 @@
             container.innerHTML = `
                 <div id="starter-questions-container" class="empty-state max-w-2xl mx-auto relative flex flex-col items-center justify-center min-h-[60vh] mt-8">
                     <div class="empty-state-bg absolute inset-0 -z-10 flex items-center justify-center pointer-events-none opacity-40 mix-blend-screen transition-opacity duration-700">
-                        <div class="w-[300px] h-[300px] rounded-full blur-[60px] animate-pulse" style="background: radial-gradient(circle at center, rgba(168,85,247,0.6), rgba(124,58,237,0.1), transparent 70%);"></div>
+                        <div class="w-[300px] h-[300px] rounded-full blur-[60px] animate-pulse" style="background: radial-gradient(circle at center, rgba(255,255,255,0.6), rgba(255,255,255,0.1), transparent 70%);"></div>
                         <div class="absolute w-[200px] h-[200px] rounded-full blur-[40px] animate-bounce" style="background: radial-gradient(circle at center, rgba(192,132,252,0.5), transparent 70%); animation-duration: 4s;"></div>
                     </div>
-                    <div class="empty-state-icon w-16 h-16 rounded-full flex items-center justify-center mb-6" style="background: rgba(124,58,237,0.15); border: 1px solid rgba(168,85,247,0.3); box-shadow: 0 0 20px rgba(124,58,237,0.25);">
+                    <div class="empty-state-icon w-16 h-16 rounded-full flex items-center justify-center mb-6" style="background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); box-shadow: 0 0 20px rgba(255,255,255,0.25);">
                         <span class="material-symbols-outlined text-primary" style="font-size:32px;">auto_awesome</span>
                     </div>
                     <div class="text-center mb-8 relative z-10">
@@ -2201,10 +2621,10 @@
                 row.innerHTML = `
                     <div class="msg-user-bubble">
                         <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
-                            <span class="material-symbols-outlined" style="font-size:15px;color:#A855F7;">account_circle</span>
-                            <span style="font-size:11px;font-weight:700;color:#A855F7;letter-spacing:0.02em;">You</span>
+                            <span class="material-symbols-outlined" style="font-size:15px;color:#FFFFFF;">account_circle</span>
+                            <span style="font-size:11px;font-weight:700;color:#FFFFFF;letter-spacing:0.02em;">You</span>
                         </div>
-                        <p style="font-size:14px;line-height:1.65;color:#E8DFEE;white-space:pre-wrap;margin:0;">${escapeHtml(content)}</p>
+                        <p style="font-size:14px;line-height:1.65;color:#F5F5F5;white-space:pre-wrap;margin:0;">${escapeHtml(content)}</p>
                     </div>
                 `;
             } else {
@@ -2212,10 +2632,10 @@
                     <div class="msg-ai-bubble group" style="max-width:88%;">
                         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
                             <div style="display:flex;align-items:center;gap:8px;">
-                                <div style="width:26px;height:26px;border-radius:50%;background:rgba(124,58,237,0.18);border:1px solid rgba(168,85,247,0.4);box-shadow:0 0 10px rgba(124,58,237,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                                    <span class="material-symbols-outlined" style="font-size:14px;color:#A855F7;">auto_awesome</span>
+                                <div style="width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.4);box-shadow:0 0 10px rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    <span class="material-symbols-outlined" style="font-size:14px;color:#FFFFFF;">auto_awesome</span>
                                 </div>
-                                <span style="font-size:12px;font-weight:700;color:#E8DFEE;">Cognos AI</span>
+                                <span style="font-size:12px;font-weight:700;color:#F5F5F5;">Cognos AI</span>
                             </div>
                             <div id="msg-controls-${idx}" class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                 <!-- JS appends speak button later -->

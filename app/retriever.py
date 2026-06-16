@@ -140,9 +140,11 @@ class HybridRetriever:
             page_end=res["metadata"].get("page", 1)
         ) for res in final_results]
 
-import streamlit as st
+# Use a global instance to cache the retriever in FastAPI
+_GLOBAL_RETRIEVER = None
 
-# Caching the retriever keeps the BM25 index in memory
-@st.cache_resource(show_spinner=False)
 def get_retriever():
-    return HybridRetriever()
+    global _GLOBAL_RETRIEVER
+    if _GLOBAL_RETRIEVER is None:
+        _GLOBAL_RETRIEVER = HybridRetriever()
+    return _GLOBAL_RETRIEVER
