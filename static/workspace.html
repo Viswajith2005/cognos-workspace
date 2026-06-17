@@ -754,7 +754,7 @@
             const vault = document.getElementById('workspace-selector').value || 'default';
             showToast(`Ingesting ${url}...`, 'info');
             try {
-                const res = await fetch('http://127.0.0.1:8000/url/process', {
+                const res = await fetch('/url/process', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ url, vault })
@@ -801,7 +801,7 @@
         document.body.appendChild(toast);
 
         try {
-            const res = await fetch('http://127.0.0.1:8000/upload', { method: 'POST', body: formData });
+            const res = await fetch('/upload', { method: 'POST', body: formData });
             const data = await res.json();
             toast.innerHTML = `<span class="material-symbols-outlined text-[16px] text-green-400">check_circle</span> ${data.message || 'Upload complete!'}`;
             fetchWorkspaceSummary();
@@ -844,7 +844,7 @@
         const name = document.getElementById('new-workspace-name').value.trim();
         if (!name) return;
         try {
-            await fetch('http://127.0.0.1:8000/workspaces', {
+            await fetch('/workspaces', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ name })
@@ -868,7 +868,7 @@
 
         const vault = document.getElementById('workspace-selector').value || 'default';
         try {
-            const res = await fetch('http://127.0.0.1:8000/search', {
+            const res = await fetch('/search', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ query: q, vault })
@@ -960,7 +960,7 @@
     async function fetchWorkspaceFiles() {
         try {
             const vault = document.getElementById('workspace-selector').value || 'default';
-            const res = await fetch(`http://127.0.0.1:8000/files?vault=${vault}`);
+            const res = await fetch(`/files?vault=${vault}`);
             if (!res.ok) return;
             const data = await res.json();
             workspaceFiles = data.files || [];
@@ -1013,7 +1013,7 @@
 
     async function fetchWorkspaceList() {
         try {
-            const res = await fetch('http://127.0.0.1:8000/workspaces');
+            const res = await fetch('/workspaces');
             if (!res.ok) return;
             const data = await res.json();
             const sel = document.getElementById('workspace-selector');
@@ -1030,7 +1030,7 @@
 
     function previewSource(filename) {
         const vault = document.getElementById('workspace-selector').value || 'default';
-        window.open(`http://127.0.0.1:8000/source/preview?vault=${vault}&filename=${encodeURIComponent(filename)}`, '_blank');
+        window.open(`/source/preview?vault=${vault}&filename=${encodeURIComponent(filename)}`, '_blank');
     }
 
     // ─── URL Intelligence ────────────────────────────────────────────
@@ -1042,7 +1042,7 @@
         toast.innerHTML = `<span class="material-symbols-outlined text-[16px] animate-spin">progress_activity</span> ${isGitHub ? 'GitHub Smart Mode: Fetching repo…' : 'Ingesting URL…'}`;
         document.body.appendChild(toast);
         try {
-            const res = await fetch('http://127.0.0.1:8000/url/process', {
+            const res = await fetch('/url/process', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ url, vault })
@@ -1085,7 +1085,7 @@
     async function fetchWorkspaceSummary() {
         try {
             const vault = document.getElementById('workspace-selector').value || 'default';
-            const res = await fetch('http://127.0.0.1:8000/workspace/summary', {
+            const res = await fetch('/workspace/summary', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ vault: vault })
@@ -1116,7 +1116,7 @@
     async function fetchWorkspaceMemory() {
         try {
             const vault = document.getElementById('workspace-selector').value || 'default';
-            const res = await fetch(`http://127.0.0.1:8000/memory/${vault}`);
+            const res = await fetch(`/memory/${vault}`);
             if(res.ok) {
                 const data = await res.json();
                 const memList = document.getElementById('workspace-memory-list');
@@ -1154,7 +1154,7 @@
     async function fetchNotebook() {
         try {
             const vault = document.getElementById('workspace-selector').value || 'default';
-            const res = await fetch(`http://127.0.0.1:8000/memory/${vault}/notebook`);
+            const res = await fetch(`/memory/${vault}/notebook`);
             if(res.ok) {
                 const data = await res.json();
                 document.getElementById('research-notebook').value = data.content || '';
@@ -1166,7 +1166,7 @@
         try {
             const vault = document.getElementById('workspace-selector').value || 'default';
             const content = document.getElementById('research-notebook').value;
-            const res = await fetch(`http://127.0.0.1:8000/memory/${vault}/notebook`, {
+            const res = await fetch(`/memory/${vault}/notebook`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ content })
@@ -1195,7 +1195,7 @@
         
         try {
             const vault = document.getElementById('workspace-selector').value || 'default';
-            const res = await fetch(`http://127.0.0.1:8000/analyze/compare`, {
+            const res = await fetch(`/analyze/compare`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ vault: vault, source_1: s1, source_2: s2 })
@@ -1232,7 +1232,7 @@
         // Load EDA stats
         try {
             const vault = document.getElementById('workspace-selector').value || 'default';
-            const res = await fetch('http://127.0.0.1:8000/eda', {
+            const res = await fetch('/eda', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ filename, vault })
@@ -1261,7 +1261,7 @@
         chartsGrid.innerHTML = '';
 
         try {
-            const res = await fetch('http://127.0.0.1:8000/analytics/insights', {
+            const res = await fetch('/analytics/insights', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ filename: activeDataset, vault })
@@ -1364,7 +1364,7 @@
     async function addInsightToReport(text, source) {
         const vault = document.getElementById('workspace-selector').value || 'default';
         try {
-            await fetch('http://127.0.0.1:8000/report/add-item', {
+            await fetch('/report/add-item', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ vault, item_type: 'insight', content: text, source })
@@ -1376,7 +1376,7 @@
     async function addChartToReport(title, source) {
         const vault = document.getElementById('workspace-selector').value || 'default';
         try {
-            await fetch('http://127.0.0.1:8000/report/add-item', {
+            await fetch('/report/add-item', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ vault, item_type: 'chart', content: `Chart: ${title}`, source })
@@ -1404,7 +1404,7 @@
         history.scrollTop = history.scrollHeight;
 
         try {
-            const res = await fetch('http://127.0.0.1:8000/analytics/chat', {
+            const res = await fetch('/analytics/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ filename: activeDataset, vault, question: msg })
@@ -1438,8 +1438,8 @@
         const vault = document.getElementById('workspace-selector').value || 'default';
         try {
             const [memRes, nbRes] = await Promise.all([
-                fetch(`http://127.0.0.1:8000/memory/${vault}`),
-                fetch(`http://127.0.0.1:8000/memory/${vault}/notebook`)
+                fetch(`/memory/${vault}`),
+                fetch(`/memory/${vault}/notebook`)
             ]);
             const memData = memRes.ok ? await memRes.json() : { memory: { insights: [] } };
             const nbData = nbRes.ok ? await nbRes.json() : { content: '' };
@@ -1468,8 +1468,8 @@
 
         try {
             const [memRes, nbRes] = await Promise.all([
-                fetch(`http://127.0.0.1:8000/memory/${vault}`),
-                fetch(`http://127.0.0.1:8000/memory/${vault}/notebook`)
+                fetch(`/memory/${vault}`),
+                fetch(`/memory/${vault}/notebook`)
             ]);
             const memData = memRes.ok ? await memRes.json() : { memory: { insights: [] } };
             const nbData = nbRes.ok ? await nbRes.json() : { content: '' };
@@ -1478,7 +1478,7 @@
                 .map(i => `- ${i.content} [Source: ${i.source}]`).join('\n');
             const notebook = nbData.content || '';
 
-            const res = await fetch('http://127.0.0.1:8000/generate-report', {
+            const res = await fetch('/generate-report', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ vault, report_type: reportType, insights, notebook })
@@ -1529,7 +1529,7 @@
         const vault = document.getElementById('workspace-selector').value || 'default';
         const container = document.getElementById('report-versions-list');
         try {
-            const res = await fetch(`http://127.0.0.1:8000/reports/${vault}`);
+            const res = await fetch(`/reports/${vault}`);
             if (!res.ok) return;
             const data = await res.json();
             if (!data.reports || data.reports.length === 0) {
@@ -1559,7 +1559,7 @@
     async function loadReport(filename) {
         const vault = document.getElementById('workspace-selector').value || 'default';
         try {
-            const res = await fetch(`http://127.0.0.1:8000/reports/${vault}/${filename}`);
+            const res = await fetch(`/reports/${vault}/${filename}`);
             const data = await res.json();
             if (data.report) {
                 currentReportText = data.report;
@@ -1730,7 +1730,7 @@
     async function refreshRightPanelInsights() {
         const vault = document.getElementById('workspace-selector').value || 'default';
         try {
-            const res = await fetch(`http://127.0.0.1:8000/memory/${vault}`);
+            const res = await fetch(`/memory/${vault}`);
             if (!res.ok) return;
             const data = await res.json();
             const insights = data.memory?.insights || [];
@@ -1793,7 +1793,7 @@
 
         try {
             const vault = document.getElementById('workspace-selector').value || 'default';
-            const res = await fetch('http://127.0.0.1:8000/query', {
+            const res = await fetch('/query', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ message: text, vault, mode: chatMode, session_id: currentSessionId })
@@ -1846,7 +1846,7 @@
         if (title.length > 40) title = title.substring(0, 40) + '...';
 
         try {
-            await fetch('http://127.0.0.1:8000/history/save', {
+            await fetch('/history/save', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -1873,7 +1873,7 @@
         if (userId === 'anonymous') return;
 
         try {
-            const res = await fetch(`http://127.0.0.1:8000/history?user_id=${userId}&vault=${vault}`);
+            const res = await fetch(`/history?user_id=${userId}&vault=${vault}`);
             if (!res.ok) return;
             const data = await res.json();
 
@@ -1899,7 +1899,7 @@
         if (userId === 'anonymous') return;
 
         try {
-            const res = await fetch(`http://127.0.0.1:8000/history/${sessionId}?user_id=${userId}`);
+            const res = await fetch(`/history/${sessionId}?user_id=${userId}`);
             if (!res.ok) return;
             const data = await res.json();
             
@@ -1937,7 +1937,7 @@
     async function pinInsight(content, source) {
         const vault = document.getElementById('workspace-selector').value || 'default';
         try {
-            const res = await fetch('http://127.0.0.1:8000/memory/pin', {
+            const res = await fetch('/memory/pin', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ vault, content, source })
