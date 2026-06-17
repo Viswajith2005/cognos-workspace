@@ -143,18 +143,92 @@ def get_file_content(file_path: str) -> str:
         print(f"Full text reading failed for {file_path}: {e}")
         return ""
 
+def ingest_github_repo(url: str) -> List[Chunk]:
+    """
+    GitHub Smart Mode: Fetches Repo Metadata, README, Structure, and Key Files without cloning.
+    """
+    import requests
+    import base64
+    
+    # Parse URL: https://github.com/owner/repo
+    parts = url.rstrip('/').split('/')
+    if len(parts) < 5:
+        return []
+        
+    owner, repo = parts[3], parts[4]
+    api_base = f"https://api.github.com/repos/{owner}/{repo}"
+    headers = {"Accept": "application/vnd.github.v3+json"}
+    
+    # Optional: Use token if available to increase rate limit
+    github_token = os.environ.get("GITHUB_TOKEN")
+    if github_token:
+        headers["Authorization"] = f"token {github_token}"
+        
+    chunks = []
+    document_id = str(uuid.uuid4())
+    filename = f"GitHub_{owner}_{repo}"
+    
+    try:
+        # 1. Fetch Metadata
+        meta_res = requests.get(api_base, headers=headers)
+        if meta_res.status_code == 200:
+            meta = meta_res.json()
+            meta_text = f"Repository: {owner}/{repo}\nDescription: {meta.get('description', '')}\nStars: {meta.get('stargazers_count')}\nTopics: {', '.join(meta.get('topics', []))}"
+            chunks.extend(chunk_text(meta_text, document_id, filename + "_Metadata"))
+            
+        # 2. Fetch README
+        readme_res = requests.get(f"{api_base}/readme", headers=headers)
+        if readme_res.status_code == 200:
+            readme_data = readme_res.json()
+            content = base64.b64decode(readme_data['content']).decode('utf-8')
+            chunks.extend(chunk_text(content, document_id, filename + "_README"))
+            
+        # 3. Fetch Root Tree (Structure & Important files)
+        tree_res = requests.get(f"{api_base}/git/trees/HEAD?recursive=1", headers=headers)
+        if tree_res.status_code == 200:
+            tree_data = tree_res.json()
+            paths = [item['path'] for item in tree_data.get('tree', [])]
+            
+            # Map out structure
+            structure_text = "Repository Structure:\n" + "\n".join(paths[:500]) # Cap to 500 files
+            chunks.extend(chunk_text(structure_text, document_id, filename + "_Structure"))
+            
+            # Key files to fetch content for
+            key_files = ["requirements.txt", "package.json", "pyproject.toml", "setup.py", "dockerfile"]
+            
+            for item in tree_data.get('tree', []):
+                path = item['path'].lower()
+                # Check if it's a key file or in docs/
+                is_key = any(path.endswith(kf) for kf in key_files)
+                is_doc = path.startswith("docs/") and path.endswith(".md")
+                
+                if (is_key or is_doc) and item['type'] == 'blob':
+                    file_res = requests.get(item['url'], headers=headers)
+                    if file_res.status_code == 200:
+                        file_data = file_res.json()
+                        try:
+                            f_content = base64.b64decode(file_data['content']).decode('utf-8')
+                            chunks.extend(chunk_text(f_content, document_id, f"{filename}_{item['path']}"))
+                        except:
+                            pass # Skip non-utf8 files
+                            
+        return chunks
+    except Exception as e:
+        print(f"GitHub Smart Mode failed: {e}")
+        return chunks
+
 def ingest_url(url: str) -> List[Chunk]:
     """
-    Ingests content from a URL using UnstructuredURLLoader.
+    Ingests content from a URL using custom scraping, or GitHub Smart Mode if it's a GitHub URL.
     """
-    """
-    Ingests content from a URL using custom scraping (Result is cleaner & more reliable than Unstructured).
-    """
+    if "github.com" in url:
+        return ingest_github_repo(url)
+        
     import requests
     from bs4 import BeautifulSoup
     
     try:
-        # Use headers to mimic browser (Fixes W3Schools blocking)
+        # Use headers to mimic browser
         headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'}
         response = requests.get(url, headers=headers, timeout=15)
         response.raise_for_status()

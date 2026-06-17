@@ -77,3 +77,69 @@ class MemoryManager:
             history.add_message(msg)
 
         logger.debug(f"Trimmed session {session_id} to {len(history.messages)} messages.")
+
+class WorkspaceMemoryManager:
+    """
+    Manages Workspace Memory: Pinned Insights and Timeline Events.
+    Stored per workspace as a JSON file.
+    """
+    def __init__(self, storage_dir: str = "./data/workspace_memory"):
+        self.storage_dir = storage_dir
+        os.makedirs(self.storage_dir, exist_ok=True)
+    
+    def _get_path(self, workspace_name: str) -> str:
+        safe_name = "".join([c for c in workspace_name if c.isalnum() or c in " -_"]).strip()
+        if not safe_name: safe_name = "default"
+        return os.path.join(self.storage_dir, f"{safe_name}.json")
+        
+    def _load(self, workspace_name: str) -> dict:
+        import json
+        path = self._get_path(workspace_name)
+        if os.path.exists(path):
+            with open(path, "r", encoding="utf-8") as f:
+                return json.load(f)
+        return {"insights": [], "timeline": []}
+        
+    def _save(self, workspace_name: str, data: dict):
+        import json
+        path = self._get_path(workspace_name)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2)
+            
+    def pin_insight(self, workspace_name: str, content: str, source: str = "User"):
+        data = self._load(workspace_name)
+        import time
+        from datetime import datetime
+        data["insights"].insert(0, {
+            "id": str(int(time.time()*1000)),
+            "content": content,
+            "source": source,
+            "timestamp": datetime.utcnow().isoformat() + "Z"
+        })
+        self._save(workspace_name, data)
+        
+    def add_timeline_event(self, workspace_name: str, event_type: str, description: str):
+        data = self._load(workspace_name)
+        import time
+        from datetime import datetime
+        data["timeline"].insert(0, {
+            "id": str(int(time.time()*1000)),
+            "type": event_type,
+            "description": description,
+            "timestamp": datetime.utcnow().isoformat() + "Z"
+        })
+        self._save(workspace_name, data)
+        
+    def get_memory(self, workspace_name: str) -> dict:
+        return self._load(workspace_name)
+        
+    def get_notebook(self, workspace_name: str) -> str:
+        data = self._load(workspace_name)
+        return data.get("notebook", "")
+        
+    def save_notebook(self, workspace_name: str, content: str):
+        data = self._load(workspace_name)
+        data["notebook"] = content
+        self._save(workspace_name, data)
+
+workspace_memory_manager = WorkspaceMemoryManager()

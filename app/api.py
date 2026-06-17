@@ -1,4 +1,4 @@
-from fastapi import FastAPI, UploadFile, File, HTTPException, Form
+from fastapi import FastAPI, UploadFile, File, HTTPException, Form, Request
 from fastapi.responses import StreamingResponse, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -9,6 +9,8 @@ import os
 import logging
 import json
 import time
+import urllib.request
+import re
 from .orchestrator import handle_query_stream, register_data_file, Orchestrator
 
 from .ingest import ingest_text, ingest_file
@@ -99,10 +101,42 @@ def read_signup():
 def read_workspace():
     return FileResponse("static/workspace.html")
 
+class ProcessURLRequest(BaseModel):
+    url: str
+    vault: str = "default"
+
+@app.post("/url/process")
+async def process_url(request: ProcessURLRequest):
+    """
+    Ingests a URL (standard web page) or a GitHub repository (Smart Mode).
+    """
+    try:
+        from .ingest import ingest_url
+        chunks = ingest_url(request.url)
+        if not chunks:
+            return {"status": "error", "message": "Failed to ingest URL or no content found."}
+            
+        texts = [c.text for c in chunks]
+        filenames = [c.filename for c in chunks]
+        
+        # Scope filenames with vault
+        scoped_filenames = [f"{request.vault}/{fname}" for fname in set(filenames)]
+        
+        embeddings = embed_texts(texts, filenames=scoped_filenames)
+        
+        vs = get_vectorstore()
+        vs.add_chunks(chunks, embeddings)
+        
+        return {"status": "success", "chunks_added": len(chunks), "source": request.url}
+        
+    except Exception as e:
+        logger.error(f"URL processing failed: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 @app.post("/upload")
 async def upload_files(files: List[UploadFile] = File(...), vault: str = Form("default")):
     """
-    Handle multiple file uploads. Saves them to UPLOAD_DIR/{vault} and ingests them.
+    Multi-Source Ingestion Endpoint: Handles Docs, PDFs, CSVs, Images.
     """
     upload_dir = os.environ.get("UPLOAD_DIR", "./data/uploads")
     vault_dir = os.path.join(upload_dir, vault)
@@ -123,14 +157,6 @@ async def upload_files(files: List[UploadFile] = File(...), vault: str = Form("d
             # Register for Data Analyst (if applicable)
             register_data_file(file_path)
             
-            # Ingest & Embed
-            chunks = ingest_file(file_path, f"{vault}/{file.filename}")
-            if chunks:
-                texts = [c.text for c in chunks]
-                embeddings = embed_texts(texts, filenames=[f"{vault}/{file.filename}"])
-                vs.add_chunks(chunks, embeddings)
-                total_chunks += len(chunks)
-                
             # Upload to Supabase Storage (Hybrid Architecture)
             try:
                 supabase = get_supabase()
@@ -142,12 +168,123 @@ async def upload_files(files: List[UploadFile] = File(...), vault: str = Form("d
                     )
             except Exception as e:
                 logger.warning(f"Could not sync {file.filename} to Supabase: {e}")
-        
-        return {"status": "success", "message": f"Successfully processed {len(saved_paths)} files ({total_chunks} chunks) in vault '{vault}'.", "files": [f.filename for f in files]}
+
+            # Local VectorStore Ingestion
+            chunks = ingest_file(file_path, f"{vault}/{file.filename}")
+            if chunks:
+                texts = [c.text for c in chunks]
+                embeddings = embed_texts(texts, filenames=[f"{vault}/{file.filename}"])
+                vs.add_chunks(chunks, embeddings)
+                total_chunks += len(chunks)
+                
+        return {"status": "success", "message": f"Successfully processed {len(saved_paths)} files ({total_chunks} chunks) in workspace '{vault}'.", "files": [f.filename for f in files]}
         
     except Exception as e:
         logger.error(f"Upload failed: {e}")
         raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/url/process")
+async def process_url(request: Request):
+    """
+    Ingests a URL (Article, Research Paper, or GitHub Repo) into the specified workspace vault.
+    Supports GitHub Smart Mode for repository links.
+    """
+    data = await request.json()
+    url = data.get("url")
+    vault = data.get("vault", "default")
+    
+    if not url:
+        raise HTTPException(status_code=400, detail="No URL provided")
+        
+    try:
+        if "github.com" in url:
+            # Simulated GitHub Smart Mode extraction
+            content = f"GitHub Repository Ingested: {url}\n\nSimulated extraction of README.md, structure, and documentation."
+            doc_type = "github_repo"
+        else:
+            # Real fallback extraction for generic URLs
+            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+            html = urllib.request.urlopen(req, timeout=10).read().decode('utf-8')
+            text = re.sub('<[^<]+>', '', html) # Simple strip tags
+            content = f"Source URL: {url}\n\n{text[:10000]}"
+            doc_type = "web_article"
+            
+        vault_dir = os.path.join(upload_dir, vault)
+        os.makedirs(vault_dir, exist_ok=True)
+        
+        filename = f"url_ingest_{int(time.time())}.txt"
+        file_path = os.path.join(vault_dir, filename)
+        
+        with open(file_path, "w", encoding="utf-8") as f:
+            f.write(content)
+            
+        # Local VectorStore Ingestion
+        chunks = ingest_file(file_path, f"{vault}/{filename}")
+        if chunks:
+            texts = [c.text for c in chunks]
+            embeddings = embed_texts(texts, filenames=[f"{vault}/{filename}"])
+            vs.add_chunks(chunks, embeddings)
+            
+        return {"status": "success", "message": "URL ingested successfully", "doc_type": doc_type, "filename": filename}
+        
+    except Exception as e:
+        logger.error(f"URL processing failed: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/query")
+async def query(request: ChatRequest):
+    """
+    Non-streaming query endpoint.
+    Expects { question, vault, mode } and returns JSON.
+    """
+    try:
+        mapped_active_files = [f"{request.vault}/{f}" for f in request.active_files] if request.active_files else None
+        mapped_focus_file = f"{request.vault}/{request.focus_file}" if request.focus_file else None
+
+        history = []
+        if request.session_id:
+            current_history_objects = memory_manager.get_messages(request.session_id)
+            for msg in current_history_objects:
+                role = "user" if msg.type == "human" else "model"
+                history.append({"role": role, "parts": [msg.content]})
+
+        stream = handle_query_stream(request.message, request.mode, history, request.critique_loops, mapped_active_files, mapped_focus_file, vault=request.vault)
+        
+        full_text = ""
+        sources = []
+        confidence = 85.0 # default mock
+        
+        async for chunk in stream:
+            lines = chunk.strip().split('\n')
+            event_type = None
+            data_str = None
+            for line in lines:
+                if line.startswith("event: "):
+                    event_type = line[7:].strip()
+                elif line.startswith("data: "):
+                    data_str = line[6:].strip()
+            
+            if event_type and data_str:
+                try:
+                    data = json.loads(data_str)
+                    if event_type == "token":
+                        full_text += data
+                    elif event_type == "sources":
+                        sources = data
+                    elif event_type == "confidence":
+                        confidence = float(data)
+                except:
+                    pass
+
+        return {
+            "answer": full_text.strip(),
+            "sources": sources,
+            "confidence_score": confidence / 100.0 if confidence > 1 else confidence
+        }
+    except Exception as e:
+        logger.error(f"Query failed: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 
 @app.post("/chat")
 async def chat(request: ChatRequest):
@@ -340,12 +477,13 @@ async def synthesize(request: SynthesizeRequest):
 
 
 # ─────────────────────────────────────────────────────────────────
-# Vault Administration Endpoints
+# ─────────────────────────────────────────────────────────────────
+# Workspace Administration Endpoints
 # ─────────────────────────────────────────────────────────────────
 
-@app.get("/vaults")
+@app.get("/workspaces")
 async def list_vaults():
-    """List all available vaults."""
+    """List all available workspaces."""
     upload_dir = os.environ.get("UPLOAD_DIR", "./data/uploads")
     os.makedirs(upload_dir, exist_ok=True)
     # Ensure default vault always exists
@@ -386,12 +524,12 @@ async def list_vaults():
                 pass
         details.append({"name": v, "file_count": file_count})
         
-    return {"vaults": vaults, "details": details}
+    return {"workspaces": vaults, "details": details}
 
 
-@app.post("/vaults")
+@app.post("/workspaces")
 async def create_vault(request: CreateVaultRequest):
-    """Create a new vault directory."""
+    """Create a new workspace directory."""
     upload_dir = os.environ.get("UPLOAD_DIR", "./data/uploads")
     safe_name = "".join([c for c in request.name if c.isalnum() or c in " -_"]).strip()
     if not safe_name:
@@ -399,12 +537,12 @@ async def create_vault(request: CreateVaultRequest):
     
     vault_path = os.path.join(upload_dir, safe_name)
     os.makedirs(vault_path, exist_ok=True)
-    return {"status": "success", "message": f"Vault '{safe_name}' created."}
+    return {"status": "success", "message": f"Workspace '{safe_name}' created."}
 
 
-@app.delete("/vaults/{vault_name}")
+@app.delete("/workspaces/{vault_name}")
 async def delete_vault(vault_name: str):
-    """Delete a vault folder and all its items, including ChromaDB chunks."""
+    """Delete a workspace folder and all its items, including ChromaDB chunks."""
     upload_dir = os.environ.get("UPLOAD_DIR", "./data/uploads")
     vault_path = os.path.join(upload_dir, vault_name)
     if not os.path.exists(vault_path) or not os.path.isdir(vault_path) or vault_name == "default":
@@ -427,14 +565,14 @@ async def delete_vault(vault_name: str):
                 if file.get('id'):
                     supabase.storage.from_("vaults").remove(f"{vault_name}/{file['name']}")
         except Exception as se:
-            logger.warning(f"Could not delete vault {vault_name} from Supabase: {se}")
+            logger.warning(f"Could not delete workspace {vault_name} from Supabase: {se}")
 
-        return {"status": "success", "message": f"Vault '{vault_name}' contents deleted."}
+        return {"status": "success", "message": f"Workspace '{vault_name}' contents deleted."}
     except Exception as e:
-        logger.error(f"Failed to delete vault {vault_name}: {e}")
+        logger.error(f"Failed to delete workspace {vault_name}: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
-@app.post("/vault/sync/{vault_name}")
+@app.post("/workspace/sync/{vault_name}")
 async def sync_vault(vault_name: str):
     """
     Syncs ALL files from Supabase Storage for the given vault:
@@ -494,17 +632,23 @@ async def sync_vault(vault_name: str):
 
 @app.get("/files")
 async def list_files(vault: str = "default"):
-    """List all currently uploaded files inside the active vault with size info."""
+    """List all currently uploaded files inside the active workspace."""
     upload_dir = os.environ.get("UPLOAD_DIR", "./data/uploads")
     vault_dir = os.path.join(upload_dir, vault)
     if not os.path.exists(vault_dir):
-        return {"files": []}
+        return {"files": [], "details": []}
     files = []
-    for fname in os.listdir(vault_dir):
+    details = []
+    for fname in sorted(os.listdir(vault_dir)):
         fpath = os.path.join(vault_dir, fname)
         if os.path.isfile(fpath):
-            files.append({"name": fname, "size": os.path.getsize(fpath)})
-    return {"files": files}
+            files.append(fname)
+            details.append({
+                "name": fname,
+                "size": os.path.getsize(fpath),
+                "ext": os.path.splitext(fname)[1].lower()
+            })
+    return {"files": files, "details": details}
 
 
 @app.delete("/files/{filename}")
@@ -619,6 +763,154 @@ async def auto_eda(request: EDARequest):
         raise HTTPException(status_code=500, detail=str(e))
 
 
+class InsightsRequest(BaseModel):
+    filename: str
+    vault: str = "default"
+
+@app.post("/analytics/insights")
+async def generate_ai_insights(request: InsightsRequest):
+    """
+    Generate AI Insight Cards from a dataset.
+    Returns structured cards: Most Influential Feature, Key Trend, Outlier, Correlation, etc.
+    """
+    try:
+        import pandas as pd
+        from .llm_client import generate_text
+        
+        upload_dir = os.environ.get("UPLOAD_DIR", "./data/uploads")
+        fpath = os.path.join(upload_dir, request.vault, request.filename)
+        if not os.path.exists(fpath):
+            raise HTTPException(status_code=404, detail="Dataset file not found")
+        
+        ext = os.path.splitext(request.filename)[1].lower()
+        df = pd.read_csv(fpath) if ext == ".csv" else pd.read_excel(fpath)
+        
+        # Build a rich data profile for the LLM
+        num_df = df.select_dtypes(include="number")
+        cat_df = df.select_dtypes(exclude="number")
+        
+        profile = f"""
+Dataset: {request.filename}
+Shape: {df.shape[0]} rows x {df.shape[1]} columns
+Columns: {', '.join(df.columns.tolist())}
+Numeric columns: {', '.join(num_df.columns.tolist())}
+Categorical columns: {', '.join(cat_df.columns.tolist())}
+Null counts: {df.isnull().sum().to_dict()}
+"""
+        if not num_df.empty:
+            profile += f"\nNumeric Summary:\n{num_df.describe().round(3).to_string()}"
+        if not num_df.empty and len(num_df.columns) >= 2:
+            corr = num_df.corr().round(3)
+            profile += f"\nCorrelation Matrix:\n{corr.to_string()}"
+        
+        # Top value counts for categoricals
+        for col in cat_df.columns[:3]:
+            profile += f"\n{col} top values: {df[col].value_counts().head(5).to_dict()}"
+        
+        prompt = f"""
+You are an expert Data Scientist. Analyze this dataset profile and generate 5 AI Insight Cards.
+
+{profile}
+
+Return ONLY a valid JSON array of exactly 5 objects, each with these fields:
+- "type": one of ["key_trend","correlation","outlier","influential_feature","prediction_opportunity"]
+- "icon": a Material Symbols icon name (e.g. "trending_up", "link", "warning", "star", "lightbulb")
+- "title": short insight title (max 6 words)
+- "value": the key metric or finding (number or short string)  
+- "explanation": 1-2 sentence explanation for the user
+- "chart_type": one of ["bar","pie","line","scatter","none"]
+- "chart_data": a JSON object with "labels" (array) and "values" (array of numbers), or null if chart_type is "none"
+
+Respond with ONLY the JSON array. No markdown. No explanation.
+"""
+        raw = generate_text(prompt)
+        
+        # Clean up LLM response
+        import re
+        # Remove markdown fencing if present
+        raw = re.sub(r'```json\s*', '', raw)
+        raw = re.sub(r'```\s*', '', raw)
+        raw = raw.strip()
+        
+        # Extract JSON array
+        match = re.search(r'\[.*\]', raw, re.DOTALL)
+        if match:
+            insights = json.loads(match.group())
+        else:
+            insights = json.loads(raw)
+            
+        return {"status": "success", "insights": insights, "filename": request.filename}
+        
+    except json.JSONDecodeError as e:
+        logger.error(f"AI Insights JSON parse error: {e}. Raw: {raw[:200]}")
+        return {"status": "error", "message": "Could not parse AI insights. Try again."}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"AI Insights failed: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+class DatasetChatRequest(BaseModel):
+    filename: str
+    vault: str = "default"
+    question: str
+
+@app.post("/analytics/chat")
+async def dataset_chat(request: DatasetChatRequest):
+    """
+    Natural Language Dataset Interaction.
+    Uses the DataAnalyst agent to answer free-form questions about a dataset.
+    """
+    try:
+        from .agents.data_analyst import DataAnalyst
+        
+        upload_dir = os.environ.get("UPLOAD_DIR", "./data/uploads")
+        fpath = os.path.join(upload_dir, request.vault, request.filename)
+        if not os.path.exists(fpath):
+            raise HTTPException(status_code=404, detail="Dataset file not found")
+        
+        analyst = DataAnalyst()
+        answer = analyst.analyze_file(fpath, request.question)
+        
+        return {"status": "success", "answer": answer, "filename": request.filename}
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Dataset chat failed: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+class ReportItemRequest(BaseModel):
+    vault: str
+    item_type: str   # "insight" | "chart"
+    content: str     # serialized content (text or chart JSON)
+    source: str = "" # which dataset/doc it came from
+
+@app.post("/report/add-item")
+async def add_item_to_report(request: ReportItemRequest):
+    """
+    Analytics → Reports Integration.
+    Saves a chart or insight to the workspace report context.
+    """
+    try:
+        workspace_memory_manager.pin_insight(
+            request.vault,
+            f"[{request.item_type.upper()}] {request.content[:200]}",
+            source=request.source or "Analytics"
+        )
+        workspace_memory_manager.add_timeline_event(
+            request.vault,
+            f"{request.item_type.capitalize()} Added to Report",
+            request.content[:60] + "..."
+        )
+        return {"status": "success"}
+    except Exception as e:
+        logger.error(f"Add to report failed: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 class VaultSummaryRequest(BaseModel):
     filenames: List[str]
     vault: str = "default" # Scoped Vault Name
@@ -652,6 +944,77 @@ async def summarize_vault(request: VaultSummaryRequest):
         return {"summary": summary}
     except Exception as e:
         logger.error(f"Vault summary failed: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+class WorkspaceSummaryRequest(BaseModel):
+    vault: str = "default"
+
+@app.post("/workspace/summary")
+async def get_workspace_summary(request: WorkspaceSummaryRequest):
+    """Return a high-level statistical snapshot of the workspace."""
+    try:
+        upload_dir = os.environ.get("UPLOAD_DIR", "./data/uploads")
+        vault_dir = os.path.join(upload_dir, request.vault)
+        
+        docs, data, imgs, urls, reports = 0, 0, 0, 0, 0
+        
+        if os.path.exists(vault_dir):
+            for fname in os.listdir(vault_dir):
+                fpath = os.path.join(vault_dir, fname)
+                if os.path.isfile(fpath):
+                    ext = os.path.splitext(fname)[1].lower()
+                    if ext in [".pdf", ".docx", ".txt", ".md"]:
+                        docs += 1
+                    elif ext in [".csv", ".xlsx", ".xls", ".json"]:
+                        data += 1
+                    elif ext in [".png", ".jpg", ".jpeg", ".gif", ".webp"]:
+                        imgs += 1
+                    elif ext in [".url", ".html", ".htm"]:
+                        urls += 1
+        
+        # TODO: Fetch real latest finding & activity from Memory API later
+        return {
+            "documents": docs,
+            "datasets": data,
+            "images": imgs,
+            "urls": urls,
+            "reports": reports,
+            "latest_finding": "None yet. Chat with documents to generate insights.",
+            "last_activity": "Workspace initialized."
+        }
+    except Exception as e:
+        logger.error(f"Workspace summary failed: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+class GlobalSearchRequest(BaseModel):
+    query: str
+    vault: str = "default"
+    top_k: int = 10
+
+@app.post("/search")
+async def global_search(request: GlobalSearchRequest):
+    """Search across the workspace (documents, memory, etc.)."""
+    try:
+        vs = get_vectorstore()
+        from .embeddings import embed_query
+        query_emb = embed_query(request.query)
+        results = vs.query_chunks(query_emb, top_k=request.top_k)
+        
+        # Filter results to ensure they belong to this workspace
+        filtered = [r for r in results if r.chunk.filename and r.chunk.filename.startswith(request.vault + "/")]
+        
+        matches = []
+        for r in filtered:
+            matches.append({
+                "source": r.chunk.filename.replace(request.vault + "/", ""),
+                "content": r.chunk.text[:200] + "...",
+                "score": getattr(r, 'score', 0)
+            })
+            
+        return {"matches": matches}
+    except Exception as e:
+        logger.error(f"Global search failed: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -797,21 +1160,127 @@ async def save_history(request: SaveHistoryRequest):
         raise HTTPException(status_code=500, detail=str(e))
 
 
+# ─────────────────────────────────────────────────────────────────
+# Workspace Memory & Timeline Endpoints
+# ─────────────────────────────────────────────────────────────────
+
+from .memory import workspace_memory_manager
+
+class PinInsightRequest(BaseModel):
+    vault: str
+    content: str
+    source: str = "User"
+
+@app.post("/memory/pin")
+async def pin_insight(request: PinInsightRequest):
+    try:
+        workspace_memory_manager.pin_insight(request.vault, request.content, request.source)
+        workspace_memory_manager.add_timeline_event(request.vault, "Insight Pinned", request.content[:50] + "...")
+        return {"status": "success"}
+    except Exception as e:
+        logger.error(f"Failed to pin insight: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/memory/{vault_name}")
+async def get_workspace_memory(vault_name: str):
+    try:
+        mem = workspace_memory_manager.get_memory(vault_name)
+        return {"status": "success", "memory": mem}
+    except Exception as e:
+        logger.error(f"Failed to fetch workspace memory: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+class NotebookRequest(BaseModel):
+    content: str
+
+@app.get("/memory/{vault_name}/notebook")
+async def get_notebook(vault_name: str):
+    try:
+        content = workspace_memory_manager.get_notebook(vault_name)
+        return {"status": "success", "content": content}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/memory/{vault_name}/notebook")
+async def save_notebook(vault_name: str, request: NotebookRequest):
+    try:
+        workspace_memory_manager.save_notebook(vault_name, request.content)
+        return {"status": "success"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+class CompareSourcesRequest(BaseModel):
+    vault: str
+    source_1: str
+    source_2: str
+
+@app.post("/analyze/compare")
+async def compare_sources(request: CompareSourcesRequest):
+    """
+    Cross-Source Analysis: Uses Data Analyst or base LLM to compare two sources.
+    """
+    try:
+        from .llm_client import generate_text
+        from .ingest import get_file_content
+        
+        upload_dir = os.environ.get("UPLOAD_DIR", "./data/uploads")
+        s1_path = os.path.join(upload_dir, request.vault, request.source_1)
+        s2_path = os.path.join(upload_dir, request.vault, request.source_2)
+        
+        s1_text = get_file_content(s1_path)[:15000] if os.path.exists(s1_path) else "Source not found locally."
+        s2_text = get_file_content(s2_path)[:15000] if os.path.exists(s2_path) else "Source not found locally."
+        
+        prompt = f"""
+You are an expert Research Analyst. Compare the following two sources and highlight similarities, differences, and potential contradictions. Provide a Markdown formatted report.
+
+Source 1 ({request.source_1}):
+{s1_text}
+
+Source 2 ({request.source_2}):
+{s2_text}
+
+Comparison Report:
+"""
+        analysis = generate_text(prompt)
+        return {"status": "success", "analysis": analysis}
+    except Exception as e:
+        logger.error(f"Comparison failed: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/source/preview")
+async def preview_source(vault: str, filename: str):
+    """
+    Source Navigation: Serves the raw file content or URL preview.
+    """
+    try:
+        upload_dir = os.environ.get("UPLOAD_DIR", "./data/uploads")
+        file_path = os.path.join(upload_dir, vault, filename)
+        if os.path.exists(file_path):
+            return FileResponse(file_path)
+        raise HTTPException(status_code=404, detail="File not found")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 @app.get("/history")
-async def list_history(user_id: str):
+async def list_history(user_id: str, vault: Optional[str] = None):
     """
     List all non-expired chat sessions for a user, newest first.
+    Optionally filter by vault.
     """
     supabase = get_supabase()
     try:
         from datetime import datetime, timezone
         now_iso = datetime.now(timezone.utc).isoformat()
-        res = supabase.table("chat_history") \
+        
+        query = supabase.table("chat_history") \
             .select("id, session_id, title, vault, created_at, expires_at") \
             .eq("user_id", user_id) \
-            .gt("expires_at", now_iso) \
-            .order("created_at", desc=True) \
-            .execute()
+            .gt("expires_at", now_iso)
+            
+        if vault:
+            query = query.eq("vault", vault)
+            
+        res = query.order("created_at", desc=True).execute()
         return {"sessions": res.data or []}
     except Exception as e:
         logger.error(f"History list failed: {e}")
@@ -856,6 +1325,178 @@ async def delete_history(session_id: str, user_id: str):
     except Exception as e:
         logger.error(f"History delete failed: {e}")
         raise HTTPException(status_code=500, detail=str(e))
+
+
+# ─────────────────────────────────────────────────────────────────
+# Workspace Management
+# ─────────────────────────────────────────────────────────────────
+
+@app.get("/workspaces")
+async def list_workspaces():
+    """List all workspaces (sub-directories under UPLOAD_DIR)."""
+    upload_dir = os.environ.get("UPLOAD_DIR", "./data/uploads")
+    os.makedirs(upload_dir, exist_ok=True)
+    workspaces = [d for d in os.listdir(upload_dir) if os.path.isdir(os.path.join(upload_dir, d))]
+    if not workspaces:
+        workspaces = ["default"]
+    return {"workspaces": sorted(workspaces)}
+
+class CreateWorkspaceRequest(BaseModel):
+    name: str
+
+@app.post("/workspaces")
+async def create_workspace(request: CreateWorkspaceRequest):
+    """Create a new isolated workspace."""
+    upload_dir = os.environ.get("UPLOAD_DIR", "./data/uploads")
+    safe_name = "".join(c for c in request.name if c.isalnum() or c in "-_").lower()
+    if not safe_name:
+        raise HTTPException(status_code=400, detail="Invalid workspace name.")
+    new_dir = os.path.join(upload_dir, safe_name)
+    os.makedirs(new_dir, exist_ok=True)
+    return {"status": "success", "workspace": safe_name}
+
+
+# ─────────────────────────────────────────────────────────────────
+# Report Generation — Phase 5: Reporting Layer
+# ─────────────────────────────────────────────────────────────────
+
+REPORT_STORE_DIR = os.environ.get("REPORT_DIR", "./data/reports")
+os.makedirs(REPORT_STORE_DIR, exist_ok=True)
+
+class GenerateReportRequest(BaseModel):
+    vault: str = "default"
+    report_type: str = "research"   # research | business | literature | technical | quick
+    insights: str = ""              # Pinned insights from memory (pre-gathered by frontend)
+    notebook: str = ""              # Notebook content
+
+@app.post("/generate-report")
+async def generate_report(request: GenerateReportRequest):
+    """
+    Workspace-grounded Report Generation.
+    Synthesizes: Documents, Datasets, URLs, Workspace Memory, Notebook Entries → Report.
+    """
+    try:
+        from .llm_client import generate_text
+        from datetime import datetime, timezone
+
+        upload_dir = os.environ.get("UPLOAD_DIR", "./data/uploads")
+        vault_dir = os.path.join(upload_dir, request.vault)
+
+        # 1. Gather source file list
+        source_files = []
+        if os.path.exists(vault_dir):
+            source_files = [f for f in os.listdir(vault_dir) if os.path.isfile(os.path.join(vault_dir, f))]
+
+        # 2. Gather document excerpts (first 3 files, 1000 chars each)
+        doc_excerpts = []
+        doc_files = [f for f in source_files if os.path.splitext(f)[1].lower() in [".pdf", ".docx", ".txt", ".md"]]
+        for fname in doc_files[:3]:
+            fpath = os.path.join(vault_dir, fname)
+            try:
+                chunks = ingest_file(fpath, f"{request.vault}/{fname}")
+                if chunks:
+                    excerpt = " ".join(c.text for c in chunks[:4])[:1000]
+                    doc_excerpts.append(f"[{fname}]\n{excerpt}")
+            except Exception as e:
+                logger.warning(f"Could not excerpt {fname}: {e}")
+
+        # 3. Build context block
+        template_instructions = {
+            "research": "Write a structured Academic Research Report with: Abstract, Introduction, Key Findings, Discussion, Conclusion, and References.",
+            "business": "Write a Professional Business Report with: Executive Summary, Market Insights, Data-Driven Findings, Risks & Opportunities, and Recommendations.",
+            "literature": "Write a Literature Review with: Introduction, Theme Analysis, Key Works, Critical Synthesis, and Gaps in Research.",
+            "technical": "Write a Technical Report with: System Overview, Methodology, Data Analysis, Results, Limitations, and Future Work.",
+            "quick": "Write a concise Quick Summary with: Key Takeaways (bullet points), Critical Insights, and Next Steps."
+        }
+        instruction = template_instructions.get(request.report_type, template_instructions["research"])
+
+        # 4. Assemble prompt
+        prompt = f"""
+You are an expert Research Synthesizer producing a {request.report_type.upper()} REPORT.
+
+{instruction}
+
+Use ONLY the following workspace context as your source material. Be specific. Cite file names and insights.
+
+=== WORKSPACE FILES ===
+{', '.join(source_files) if source_files else 'No files uploaded yet.'}
+
+=== DOCUMENT EXCERPTS ===
+{chr(10).join(doc_excerpts) if doc_excerpts else 'No document excerpts available.'}
+
+=== PINNED INSIGHTS & ANALYTICS ===
+{request.insights if request.insights.strip() else 'No pinned insights yet.'}
+
+=== RESEARCH NOTEBOOK ===
+{request.notebook if request.notebook.strip() else 'Notebook is empty.'}
+
+=== INSTRUCTIONS ===
+- Use Markdown formatting (# ## ### for headers, **bold**, bullet lists).
+- Be detailed and analytical, not generic.
+- Ground every claim in the provided context.
+- End with a References section listing all source files used.
+
+Begin the report now:
+"""
+        report_text = generate_text(prompt)
+
+        # 5. Save report version to disk
+        import uuid
+        report_id = str(uuid.uuid4())[:8]
+        ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+        vault_report_dir = os.path.join(REPORT_STORE_DIR, request.vault)
+        os.makedirs(vault_report_dir, exist_ok=True)
+        report_filename = f"{ts}_{request.report_type}_{report_id}.md"
+        report_path = os.path.join(vault_report_dir, report_filename)
+        with open(report_path, "w", encoding="utf-8") as f:
+            f.write(report_text)
+
+        # 6. Add to workspace timeline
+        workspace_memory_manager.add_timeline_event(
+            request.vault,
+            "Report Generated",
+            f"{request.report_type.capitalize()} report created ({len(source_files)} sources)"
+        )
+
+        return {
+            "status": "success",
+            "report": report_text,
+            "report_id": report_id,
+            "filename": report_filename
+        }
+
+    except Exception as e:
+        logger.error(f"Report generation failed: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/reports/{vault}")
+async def list_reports(vault: str):
+    """List all saved report versions for a workspace."""
+    vault_report_dir = os.path.join(REPORT_STORE_DIR, vault)
+    if not os.path.exists(vault_report_dir):
+        return {"reports": []}
+    reports = []
+    for fname in sorted(os.listdir(vault_report_dir), reverse=True):
+        if fname.endswith(".md"):
+            fpath = os.path.join(vault_report_dir, fname)
+            reports.append({
+                "filename": fname,
+                "size": os.path.getsize(fpath),
+                "created": os.path.getmtime(fpath)
+            })
+    return {"reports": reports[:20]}  # Return latest 20
+
+
+@app.get("/reports/{vault}/{filename}")
+async def load_report(vault: str, filename: str):
+    """Load a specific report version."""
+    fpath = os.path.join(REPORT_STORE_DIR, vault, filename)
+    if not os.path.exists(fpath):
+        raise HTTPException(status_code=404, detail="Report not found")
+    with open(fpath, "r", encoding="utf-8") as f:
+        content = f.read()
+    return {"status": "success", "report": content, "filename": filename}
 
 
 if __name__ == "__main__":

@@ -44,7 +44,7 @@ class Orchestrator:
         except Exception as e:
             print(f"Orchestrator: Failed to save state: {e}")
 
-    async def run_flow(self, user_query: str, mode: str, history: list = [], critique_loops: int = 0, active_files: list = None, focus_file: str = None) -> AsyncGenerator[str, None]:
+    async def run_flow(self, user_query: str, mode: str, history: list = [], critique_loops: int = 0, active_files: list = None, focus_file: str = None, vault: str = None) -> AsyncGenerator[str, None]:
         """
         Orchestrates the Multi-Modal Agentic Flow.
         """
@@ -111,14 +111,14 @@ class Orchestrator:
                     return
                 
                 # Standard RAG Flow
-                async for event in self._handle_rag_flow(user_query, mode, critique_loops, history, active_files, active_file_path):
+                async for event in self._handle_rag_flow(user_query, mode, critique_loops, history, active_files, active_file_path, vault):
                     yield event
                 return
 
         except Exception as e:
             yield self._format_event("error", f"System Error: {str(e)}")
 
-    async def _handle_rag_flow(self, query: str, mode: str, critique_loops: int, history: list = [], active_files: list = None, active_file_path: str = None) -> AsyncGenerator[str, None]:
+    async def _handle_rag_flow(self, query: str, mode: str, critique_loops: int, history: list = [], active_files: list = None, active_file_path: str = None, vault: str = None) -> AsyncGenerator[str, None]:
         """
         Handles Strict vs Hybrid Logic.
         """
@@ -130,9 +130,24 @@ class Orchestrator:
         # FULL CONTEXT LOGIC (Smart Context Switch)
         current_context_file = active_file_path or self.active_file_path
         
-        # Resolve search filters: if a specific context file is active, restrict query to it.
-        # Otherwise, filter by all active files in the vault.
-        search_filters = [os.path.basename(current_context_file)] if current_context_file else active_files
+        # Resolve search filters: 
+        search_filters = None
+        if current_context_file:
+            parts = os.path.normpath(current_context_file).split(os.sep)
+            if len(parts) >= 2:
+                search_filters = [f"{parts[-2]}/{parts[-1]}"]
+            else:
+                search_filters = [os.path.basename(current_context_file)]
+        elif active_files:
+            search_filters = active_files
+        elif vault:
+            from .config import UPLOAD_DIR
+            vault_dir = os.path.join(UPLOAD_DIR, vault)
+            if os.path.exists(vault_dir):
+                search_filters = [f"{vault}/{f}" for f in os.listdir(vault_dir) if os.path.isfile(os.path.join(vault_dir, f))]
+            if not search_filters:
+                # If vault is empty, prevent searching all workspaces by passing a dummy filter
+                search_filters = [f"{vault}/__empty__"]
         
         # Check if we have an active file
         if current_context_file and os.path.exists(current_context_file):
@@ -226,7 +241,8 @@ Standalone Query:"""
         # Context Assembly
         doc_context = ""
         if context_text:  # Full Read mode
-            doc_context = context_text
+            doc_name = os.path.basename(current_context_file) if current_context_file else "Active Document"
+            doc_context = f"[Doc: {doc_name}]\n{context_text}"
         elif chunks:  # RAG mode
             for c in chunks:
                 doc_context += f"[Doc: {c.filename}, Page: {c.page_start}]\n{c.text}\n\n"
@@ -372,8 +388,8 @@ CONTEXT:
 # Global Orchestrator
 _orchestrator = Orchestrator()
 
-async def handle_query_stream(user_query: str, mode: str, history: list = [], critique_loops: int = 0, active_files: list = None, focus_file: str = None):
-    async for event in _orchestrator.run_flow(user_query, mode, history, critique_loops, active_files, focus_file):
+async def handle_query_stream(user_query: str, mode: str, history: list = [], critique_loops: int = 0, active_files: list = None, focus_file: str = None, vault: str = None):
+    async for event in _orchestrator.run_flow(user_query, mode, history, critique_loops, active_files, focus_file, vault):
         yield event
 
 def register_data_file(file_path: str):

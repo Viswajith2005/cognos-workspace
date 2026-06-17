@@ -99,6 +99,35 @@ class VectorStore:
 
         return scored_chunks
 
+    def similarity_search(self, query_text: str, top_k: int, filters: Optional[Dict] = None) -> List[ScoredChunk]:
+        """Searches by text instead of embedding directly."""
+        results = self.collection.query(
+            query_texts=[query_text],
+            n_results=top_k,
+            where=filters
+        )
+
+        scored_chunks = []
+        if results["ids"] and results["ids"][0]:
+            for i in range(len(results["ids"][0])):
+                chunk_id = results["ids"][0][i]
+                text = results["documents"][0][i]
+                metadata = results["metadatas"][0][i]
+                distance = results["distances"][0][i] if "distances" in results else 0.0
+
+                chunk = Chunk(
+                    chunk_id=chunk_id,
+                    document_id=metadata["document_id"],
+                    filename=metadata["filename"],
+                    page_start=metadata["page_start"],
+                    page_end=metadata["page_end"],
+                    text=text
+                )
+
+                scored_chunks.append(ScoredChunk(chunk=chunk, score=distance))
+
+        return scored_chunks
+
     def get_all_chunks_for_doc(self, document_id: str) -> List[Chunk]:
         """
         Helper to get all chunks for a specific document (for summarization).
