@@ -537,6 +537,17 @@ async def create_vault(request: CreateVaultRequest):
     
     vault_path = os.path.join(upload_dir, safe_name)
     os.makedirs(vault_path, exist_ok=True)
+    
+    try:
+        supabase = get_supabase()
+        supabase.storage.from_("vaults").upload(
+            file=b"",
+            path=f"{safe_name}/.emptyFolderPlaceholder",
+            file_options={"upsert": "true", "content-type": "text/plain"}
+        )
+    except Exception as e:
+        logger.warning(f"Could not sync new workspace {safe_name} to Supabase: {e}")
+        
     return {"status": "success", "message": f"Workspace '{safe_name}' created."}
 
 
@@ -561,9 +572,15 @@ async def delete_vault(vault_name: str):
         try:
             supabase = get_supabase()
             files = supabase.storage.from_("vaults").list(vault_name)
+            paths_to_remove = []
             for file in files:
-                if file.get('id'):
-                    supabase.storage.from_("vaults").remove(f"{vault_name}/{file['name']}")
+                if file.get('name'):
+                    paths_to_remove.append(f"{vault_name}/{file['name']}")
+            if f"{vault_name}/.emptyFolderPlaceholder" not in paths_to_remove:
+                paths_to_remove.append(f"{vault_name}/.emptyFolderPlaceholder")
+                
+            if paths_to_remove:
+                supabase.storage.from_("vaults").remove(paths_to_remove)
         except Exception as se:
             logger.warning(f"Could not delete workspace {vault_name} from Supabase: {se}")
 
@@ -635,13 +652,49 @@ async def list_files(vault: str = "default"):
     """List all currently uploaded files inside the active workspace."""
     upload_dir = os.environ.get("UPLOAD_DIR", "./data/uploads")
     vault_dir = os.path.join(upload_dir, vault)
-    if not os.path.exists(vault_dir):
-        return {"files": [], "details": []}
+    os.makedirs(vault_dir, exist_ok=True)
+    
+    # Trigger cloud sync logic to ensure ephemeral deployment shows assets
+    try:
+        supabase = get_supabase()
+        res = supabase.storage.from_("vaults").list(vault)
+        cloud_files = [item['name'] for item in res if item.get('id') is not None and item.get('name') != '.emptyFolderPlaceholder']
+        
+        vs = get_vectorstore()
+        for filename in cloud_files:
+            source_key = f"{vault}/{filename}"
+            file_path = os.path.join(vault_dir, filename)
+            
+            # Download from Supabase if not on local disk
+            if not os.path.exists(file_path):
+                try:
+                    data = supabase.storage.from_("vaults").download(source_key)
+                    with open(file_path, "wb") as f:
+                        f.write(data)
+                    logger.info(f"Cloud Sync: Downloaded {filename} for vault '{vault}'")
+                except Exception as e:
+                    logger.error(f"Failed to download {filename}: {e}")
+                    continue
+            
+            # Re-ingest into ChromaDB if not already indexed
+            if not vs.has_chunks_for_source(source_key):
+                try:
+                    chunks = ingest_file(file_path, source_key)
+                    if chunks:
+                        texts = [c.text for c in chunks]
+                        embeddings = embed_texts(texts, filenames=[source_key])
+                        vs.add_chunks(chunks, embeddings)
+                        logger.info(f"Cloud Sync: Re-indexed {filename} into ChromaDB")
+                except Exception as e:
+                    logger.error(f"Failed to re-ingest {filename}: {e}")
+    except Exception as e:
+        logger.warning(f"Failed to sync Supabase files for vault {vault}: {e}")
+
     files = []
     details = []
     for fname in sorted(os.listdir(vault_dir)):
         fpath = os.path.join(vault_dir, fname)
-        if os.path.isfile(fpath):
+        if os.path.isfile(fpath) and fname != ".emptyFolderPlaceholder":
             files.append(fname)
             details.append({
                 "name": fname,
@@ -664,6 +717,14 @@ async def delete_file(filename: str, vault: str = "default"):
         vs = get_vectorstore()
         vs.delete_by_source(f"{vault}/{filename}")
         logger.info(f"Deleted file chunks: {vault}/{filename}")
+        
+        # 3. Remove from Supabase
+        try:
+            supabase = get_supabase()
+            supabase.storage.from_("vaults").remove([f"{vault}/{filename}"])
+        except Exception as e:
+            logger.warning(f"Could not delete {filename} from Supabase: {e}")
+            
         return {"status": "success", "message": f"{filename} removed."}
     except Exception as e:
         logger.error(f"Delete failed: {e}")
